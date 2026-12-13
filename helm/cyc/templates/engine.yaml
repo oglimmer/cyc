@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-engine
+  labels:
+    app.kubernetes.io/name: {{ .Release.Name }}-engine
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Release.Name }}-engine
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Release.Name }}-engine
+      annotations:
+        checksum/config-secret: {{ .Values.configSecret | quote }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: engine
+          image: "{{ .Values.engine.image.repository }}:{{ .Values.engine.image.tag }}"
+          imagePullPolicy: {{ .Values.engine.image.pullPolicy }}
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Dcyc.properties=/etc/cyc/cyc.properties {{ .Values.engine.javaOpts }}"
+          ports:
+            - name: engine
+              containerPort: 9998
+          # a busy Pi can need minutes to start the JVM: the other probes wait until this one passes (max 5 min)
+          startupProbe:
+            tcpSocket:
+              port: engine
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket:
+              port: engine
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: engine
+            periodSeconds: 20
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000 # owner of /opt/cyc-engine-container, see Dockerfile
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/cyc
+              readOnly: true
+          resources:
+            {{- toYaml .Values.engine.resources | nindent 12 }}
+      volumes:
+        - name: config
+          secret:
+            secretName: {{ .Values.configSecret }}
+            items:
+              - key: cyc.properties
+                path: cyc.properties
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-engine
+  labels:
+    app.kubernetes.io/name: {{ .Release.Name }}-engine
+spec:
+  ports:
+    - port: 9998
+      targetPort: engine
+      name: engine
+  selector:
+    app.kubernetes.io/name: {{ .Release.Name }}-engine

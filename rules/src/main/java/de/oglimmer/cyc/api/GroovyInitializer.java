@@ -25,8 +25,9 @@ public class GroovyInitializer<T> {
 		try {
 			ClassLoader parentCL = GroovyInitializer.class.getClassLoader();
 			try (GroovyClassLoader loader = new GroovyClassLoader(parentCL)) {
-				@SuppressWarnings("deprecation")
-				Class<?> groovyClass = loader.parseClass(GroovyInitializer.class.getResourceAsStream("/" + filename), filename);
+				Class<?> groovyClass = loader.parseClass(new java.io.InputStreamReader(
+						GroovyInitializer.class.getResourceAsStream("/" + filename), java.nio.charset.StandardCharsets.UTF_8),
+						filename);
 
 				groovyObject = (GroovyObject) groovyClass.newInstance();
 				groovyObject.setProperty("log", LoggerFactory.getLogger(filename));

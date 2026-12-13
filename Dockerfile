@@ -3,10 +3,14 @@
 # Produces two runtime images: "web" and "engine"
 # ==============================================================
 
+# Private game rules (*RuleImpl.java). Empty here: the open default rules are used.
+# Production overrides it: docker buildx build --build-context rules-private=<dir with src/> (see oglimmer.sh)
+FROM scratch AS rules-private
+
 # --------------------------------------------------------------
 # Stage 1: Maven build (shared by web + engine)
 # --------------------------------------------------------------
-FROM maven:3.9-eclipse-temurin-11 AS build
+FROM maven:3.9-eclipse-temurin-21 AS build
 
 WORKDIR /build
 COPY pom.xml .
@@ -21,43 +25,53 @@ COPY persistence/pom.xml persistence/
 RUN mvn dependency:go-offline -B -pl '!web' || true
 
 COPY . .
+COPY --from=rules-private / rules/
 RUN mvn -B -DskipTests package
 
 # --------------------------------------------------------------
-# Stage 2: Web (Tomcat 9 + WAR)
+# Stage 2: API docs for the player JavaScript API (web/jsdoc), served at /apidocs
 # --------------------------------------------------------------
-FROM tomcat:9-jdk11-temurin AS web
+FROM node:22-alpine AS apidocs
+WORKDIR /jsdoc
+RUN npm install --no-save jsdoc@4 ink-docstrap@1 taffydb
+COPY web/jsdoc/ .
+RUN npx jsdoc -d /apidocs -c conf.json -t node_modules/ink-docstrap/template README.md .
 
-RUN rm -rf /usr/local/tomcat/webapps/*
+# --------------------------------------------------------------
+# Stage 3: Web (Spring Boot jar, Java 21)
+# --------------------------------------------------------------
+FROM eclipse-temurin:21-jre AS web
 
-COPY --from=build /build/web/target/cyr##001.war /usr/local/tomcat/webapps/cyr##001.war
+COPY --from=build /build/web/target/web.jar /opt/cyc-web/web.jar
+COPY --from=apidocs /apidocs/ /opt/cyc-web/public/apidocs/
+USER 1000
+WORKDIR /opt/cyc-web
 
 EXPOSE 8080
 
-CMD ["catalina.sh", "run"]
+# --add-opens: the CouchDB client (Ektorp, Jackson 1) reads StringBuilder fields by reflection, which Java 17+ blocks
+CMD ["java", "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-jar", "/opt/cyc-web/web.jar"]
 
 # --------------------------------------------------------------
-# Stage 3: Engine (JDK 8 + engine jars)
+# Stage 4: Engine (engine jars; player JavaScript runs on GraalJS)
 # --------------------------------------------------------------
-FROM eclipse-temurin:8-jre AS engine
+# GraalVM, not a plain JDK: only GraalVM's JIT compiles the player JavaScript; a plain JDK interprets it (~5x slower games).
+# Keep its major version in step with graalvm.version in pom.xml.
+FROM ghcr.io/graalvm/jdk-community:25.0.2 AS engine
 
 RUN mkdir -p /opt/cyc-engine-container/cyc001 /opt/cyc-engine-container/logs
 
 COPY --from=build /build/engine-container/target/engine-container-jar-with-dependencies.jar /opt/cyc-engine-container/
 COPY --from=build /build/engine/target/engine-jar-with-dependencies.jar /opt/cyc-engine-container/cyc001/
-COPY ansible/roles/cyc-container/files/scripts/security.policy /opt/cyc-engine-container/
-# Patch security policy for Docker networking:
-# 1. Allow CouchDB connections to any host (not just 127.0.0.1)
-# 2. Allow accepting connections from any host (not just 127.0.0.1)
-RUN sed -i 's|permission java.net.SocketPermission "127.0.0.1:5984", "connect,resolve";|permission java.net.SocketPermission "*:5984", "connect,resolve";|' \
-    /opt/cyc-engine-container/security.policy && \
-    echo '' >> /opt/cyc-engine-container/security.policy && \
-    echo 'grant { permission java.net.SocketPermission "*:*", "accept,resolve"; };' >> /opt/cyc-engine-container/security.policy
-COPY ansible/roles/cyc-container/files/scripts/run.sh /opt/cyc-engine-container/
-RUN chmod +x /opt/cyc-engine-container/run.sh
-
-ENV CYC_ENGINE_CONTAINER=/opt/cyc-engine-container
+# Player code runs in here: no root. Settings come in via JAVA_TOOL_OPTIONS (-Dcyc.properties, heap).
+RUN chown -R 1000 /opt/cyc-engine-container
+USER 1000
+WORKDIR /opt/cyc-engine-container
 
 EXPOSE 9998
 
-CMD ["/opt/cyc-engine-container/run.sh"]
+# --add-opens: the CouchDB client (Ektorp, Jackson 1) reads StringBuilder fields by reflection, which Java 17+ blocks
+# userResourceCache: GraalJS needs a writable folder to switch on its JIT, and user 1000 has no home folder here
+CMD ["java", "--add-opens", "java.base/java.lang=ALL-UNNAMED", "--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow", \
+     "-Dpolyglot.engine.userResourceCache=/opt/cyc-engine-container/.cache", \
+     "-Dcyc.home=/opt/cyc-engine-container", "-jar", "/opt/cyc-engine-container/engine-container-jar-with-dependencies.jar"]

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::content}, 'max-width:1200px')}">
+<th:block th:fragment="content">
+<!--/* company names are stored HTML-escaped at registration, so they are written with th:utext */-->
+
+		<div class="centerElement" style="display: flex; align-items: center; justify-content: space-between;">
+			<h2 class="mb-0">Run History <span class="text-sm text-muted">([[${timeRange}]])</span></h2>
+			<a href="Portal.action" class="nav-link">Back to portal</a>
+		</div>
+
+		<div class="centerElement" style="overflow-x: auto;">
+			<table>
+				<thead>
+					<tr>
+						<th width="200">Start Date (UTC)</th>
+						<th>Participants</th>
+						<th>Winner</th>
+						<th width="80"></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="entry, it : ${runHistory}" th:class="${it.odd ? 'row0' : 'row1'}">
+	 					<td class="text-mono text-sm" th:text="${@fmt.dateTime(entry.startTime)}"></td>
+	 					<td class="text-sm"><th:block th:each="par, p : ${entry.participants}"><th:block th:unless="${p.first}">, </th:block><th:block th:utext="${par.name}"></th:block></th:block></td>
+	 					<td>
+	 						<span th:if="${entry.winnerTotal == -1}" class="text-red">All bankrupt</span>
+	 						<th:block th:unless="${entry.winnerTotal == -1}">
+	 							<strong class="text-gold" th:utext="${entry.winnerName}"></strong>
+	 							<span class="text-sm text-muted">([[${@fmt.currency(entry.winnerTotal)}]])</span>
+	 						</th:block>
+	 					</td>
+	 					<td>
+	 						<a th:href="@{GameRunDetails.action(gameRunId=${entry.refGameRunId})}" class="nav-link nav-link-accent" style="padding: 4px 10px; font-size: 12px;">Details</a>
+	 					</td>
+	 				</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="mb-40"></div>
+
+</th:block>
+</html>

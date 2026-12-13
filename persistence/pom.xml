@@ -13,9 +13,9 @@
 	</parent>
 
 	<properties>
-		<sonar.java.source>1.8</sonar.java.source>
-		<maven.compiler.source>1.8</maven.compiler.source>
-		<maven.compiler.target>1.8</maven.compiler.target>
+		<sonar.java.source>11</sonar.java.source>
+		<!-- 11, not 21: the web app (Tomcat image) runs on Java 11 and uses these modules -->
+		<maven.compiler.release>11</maven.compiler.release>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 	</properties>

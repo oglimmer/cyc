@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cyc
+description: Code Your Restaurant (web app on Tomcat, game engine, nightly DB cleaner). CouchDB runs outside the chart.
+type: application
+version: 1.0.0
+appVersion: "0.5"

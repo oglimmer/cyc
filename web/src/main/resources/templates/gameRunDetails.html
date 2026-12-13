@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::content}, null)}">
+<th:block th:fragment="content">
+<!--/* company names are stored HTML-escaped at registration, so they are written with th:utext */-->
+
+		<div class="centerElement" style="display: flex; align-items: center; justify-content: space-between;">
+			<h2 class="mb-0">Game Run Details</h2>
+			<a href="RunHistory.action" class="nav-link">Back to history</a>
+		</div>
+
+		<th:block th:if="${result != null}">
+
+		<div class="centerElement">
+			<div class="text-mono text-sm text-secondary">
+				Started: [[${@fmt.shortDateTime(startTime)}]] UTC
+				&mdash; ran for <strong class="text-green">[[${@fmt.number(@fmt.div(endTime.time - startTime.time, 1000), 0)}]] secs</strong>
+			</div>
+		</div>
+
+		<div class="centerElement">
+			<h3>Participating Companies <span class="text-sm text-muted">([[${result.totalDays}]] days)</span></h3>
+			<table>
+				<thead>
+					<tr>
+						<th>Company</th>
+						<th style="text-align: right;">Total Assets</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="e : ${result.playerResults}">
+  						<td><strong th:utext="${e.key}"></strong></td>
+  						<td style="text-align: right;">
+							<span th:if="${e.value.totalAssets != -1}" class="text-green text-mono">[[${@fmt.currency(e.value.totalAssets)}]]</span>
+							<th:block th:if="${e.value.totalAssets == -1}">
+								<span class="text-red">Bankrupt on day [[${e.value.bankruptOnDay}]]</span>
+								<span th:if="${result.errors.contains(e.key)}" class="text-amber text-xs">(JS error)</span>
+							</th:block>
+  						</td>
+  						<td>
+							<a th:if="${showCode[e.key.toLowerCase()]}" th:href="@{ShowCode.action(username=${e.key},gameRunId=${gameRunId})}"
+								class="nav-link" style="padding: 4px 10px; font-size: 12px;">View Code</a>
+  						</td>
+  					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="centerElement">
+			<h3>Guests per City</h3>
+			<table>
+				<tr th:each="e : ${result.guestsTotalPerCity}">
+					<td>Total guests for <strong th:text="${e.key}"></strong></td>
+					<td style="text-align: right;" class="text-mono">
+						[[${@fmt.number(e.value)}]]
+						<span class="text-muted text-xs">([[${@fmt.number(@fmt.div(e.value, result.totalDays), 0)}]] p.day)</span>
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="stats-grid" style="grid-template-columns: 1fr 1fr;">
+			<div class="centerElement">
+				<h3>Meal Popularity</h3>
+				<table>
+					<tr th:each="e : ${result.foodChart}">
+						<td th:text="${e.key}"></td>
+						<td style="text-align: right;" class="text-mono text-green">[[${@fmt.percent(e.value)}]]</td>
+					</tr>
+				</table>
+			</div>
+
+			<div class="centerElement">
+				<h3>Establishment Appeal</h3>
+				<table>
+					<tr th:each="e : ${result.establishmentChart}">
+						<td th:text="${e.key}"></td>
+						<td style="text-align: right;" class="text-mono text-cyan">[[${@fmt.percent(e.value)}]]</td>
+					</tr>
+				</table>
+			</div>
+		</div>
+
+		<script>
+			function toggleData(toogleId) {
+				$("#"+toogleId).toggle();
+			}
+		</script>
+
+		<div class="centerElement">
+			<h3>Detailed Company Statistics</h3>
+			<p class="text-sm text-muted">Click a company name to expand details</p>
+
+			<th:block th:each="entry : ${result.playerResults}" th:with="p=${entry.value},
+					expenses=${5000 + p.totalOnRent + p.salariesTotal + p.purchasedFoodCostsTotal + p.totalBribe + p.totalInterior},
+					daysInPlay=${result.totalDays < p.bankruptOnDay || p.bankruptOnDay == 0 ? result.totalDays : p.bankruptOnDay},
+					monthInPlay=${@fmt.months(daysInPlay)}">
+				<div th:data-target="|dataCompany${p.nameSimplified}|" onclick="toggleData(this.dataset.target);" th:utext="${entry.key}"></div>
+				<table style="display:none" th:id="|dataCompany${p.nameSimplified}|" class="striped">
+					<tr>
+						<td>Total Assets (cash &amp; real estates)</td>
+						<td align="right" width="170">
+							<span th:if="${p.totalAssets != -1}" class="text-green text-mono">[[${@fmt.currency(p.totalAssets)}]]</span>
+							<span th:if="${p.totalAssets == -1}" class="text-red">Bankrupt</span>
+						</td>
+					</tr>
+					<tr>
+						<td>Total Earnings</td>
+						<td align="right" class="text-mono">[[${@fmt.currency(p.servedFoodRevenueTotal)}]]</td>
+					</tr>
+					<tr>
+						<td>Total Expenses</td>
+						<td align="right" class="text-mono text-red">[[${@fmt.currency(expenses)}]]</td>
+					</tr>
+					<tr>
+						<td>Initial credit</td>
+						<td align="right" class="text-mono">[[${@fmt.currency(50000)}]]</td>
+					</tr>
+					<tr>
+						<td>Credit pay back (incl. interest)</td>
+						<td align="right" class="text-mono text-red">[[${@fmt.currency(-55000)}]]</td>
+					</tr>
+					<tr>
+						<td>Total on renting real estates</td>
+						<td align="right" class="text-mono">[[${@fmt.currency(p.totalOnRent)}]] / [[${@fmt.currency(@fmt.div(p.totalOnRent, monthInPlay))}]]</td>
+					</tr>
+					<tr>
+						<td>Total on buying real estates</td>
+						<td align="right" class="text-mono">[[${@fmt.currency(p.totalRealEstate)}]]</td>
+					</tr>
+					<tr>
+						<td>Total on broker bribes</td>
+						<td align="right" class="text-mono">[[${@fmt.currency(p.totalBribe)}]]</td>
+					</tr>
+					<tr>
+						<td>Total on interior accessories</td>
+						<td align="right" class="text-mono">[[${@fmt.currency(p.totalInterior)}]]</td>
+					</tr>
+					<tr>
+						<td>Avg restaurants per day</td>
+						<td align="right" class="text-mono">[[${@fmt.number(@fmt.div(p.establishmentsByDays, daysInPlay))}]]</td>
+					</tr>
+					<tr th:each="s : ${p.staffByDays}">
+						<td>Avg [[${s.key}]]'s per day</td>
+						<td align="right" class="text-mono">[[${@fmt.number(@fmt.div(s.value, daysInPlay))}]]</td>
+					</tr>
+					<tr th:each="s : ${p.totalOnSalaries}">
+						<td>Total salary for [[${s.key}]]</td>
+						<td align="right" class="text-mono">[[${@fmt.currency(s.value)}]] / [[${@fmt.currency(@fmt.div(s.value, monthInPlay))}]]</td>
+					</tr>
+					<tr th:each="u : ${p.totalPurchasedFoodUnits}">
+						<td>Total purchased units of [[${u.key}]]</td>
+						<td align="right" class="text-mono">[[${@fmt.number(u.value)}]] / [[${@fmt.number(@fmt.div(u.value, daysInPlay), 1)}]]</td>
+					</tr>
+					<tr th:each="u : ${p.totalPurchasedFoodCosts}">
+						<td>Total food costs for [[${u.key}]]</td>
+						<td align="right" class="text-mono">[[${@fmt.currency(u.value)}]] / [[${@fmt.currency(@fmt.div(u.value, p.totalPurchasedFoodUnits[u.key]))}]]</td>
+					</tr>
+					<tr th:each="u : ${p.totalRottenFood}">
+						<td>Total rotten units of [[${u.key}]]</td>
+						<td align="right" class="text-mono">[[${@fmt.number(u.value)}]] / [[${@fmt.number(@fmt.div(u.value, daysInPlay), 1)}]]</td>
+					</tr>
+					<tr th:each="u : ${p.servedFoodPerTypeUnits}">
+						<td>Total served meals of [[${u.key}]]</td>
+						<td align="right" class="text-mono">[[${@fmt.number(u.value)}]] ([[${@fmt.percent(@fmt.div(u.value, p.servedFoodUnitsTotal))}]])</td>
+					</tr>
+					<tr th:each="u : ${p.servedFoodPerTypeRevenue}">
+						<td>Total revenue for [[${u.key}]]</td>
+						<td align="right" class="text-mono">[[${@fmt.currency(u.value)}]] ([[${@fmt.percent(@fmt.div(u.value, p.servedFoodRevenueTotal))}]])</td>
+					</tr>
+					<tr th:each="u : ${p.servedFoodPerEstablishmentUnits}">
+						<td>Total served in [[${u.key}]]</td>
+						<td align="right" class="text-mono">[[${@fmt.number(u.value)}]] ([[${@fmt.percent(@fmt.div(u.value, p.servedFoodEstablishmentUnitsTotal))}]])</td>
+					</tr>
+					<tr th:each="u : ${p.servedFoodPerEstablishmentRevenue}">
+						<td>Total revenue in [[${u.key}]]</td>
+						<td align="right" class="text-mono">[[${@fmt.currency(u.value)}]] ([[${@fmt.percent(@fmt.div(u.value, p.servedFoodEstablishmentRevenueTotal))}]])</td>
+					</tr>
+					<tr th:each="u : ${p.guestsYouPerCity}">
+						<td>Total visitors in [[${u.key}]]</td>
+						<td align="right" class="text-mono">[[${@fmt.number(u.value)}]] ([[${@fmt.percent(@fmt.div(u.value, result.guestsTotalPerCity[u.key]))}]])</td>
+					</tr>
+					<tr th:each="u : ${p.guestsLeftPerCity}">
+						<td>Visitors who left without ordering in [[${u.key}]]</td>
+						<td align="right" class="text-mono">[[${@fmt.number(u.value)}]] ([[${@fmt.percent(@fmt.div(u.value, p.guestsYouPerCity[u.key]))}]])</td>
+					</tr>
+					<tr th:each="u : ${p.guestsOutOfIngPerCity}">
+						<td>Out of ingredients in [[${u.key}]]</td>
+						<td align="right" class="text-mono">[[${@fmt.number(u.value)}]] ([[${@fmt.percent(@fmt.div(u.value, p.guestsYouPerCity[u.key]))}]])</td>
+					</tr>
+					<tr th:each="u : ${p.missingIngredients}">
+						<td>Missing [[${u.key}]]</td>
+						<td align="right" class="text-mono">[[${@fmt.number(u.value)}]] times</td>
+					</tr>
+					<tr th:each="u : ${p.runtimes}">
+						<td>Method [[${u.key}]] took</td>
+						<td align="right" class="text-mono"><th:block th:if="${u.key != 'init' and u.key != 'launch'}">&#xF8;</th:block>
+							[[${@fmt.number(u.value.average())}]] &#xB5;s</td>
+					</tr>
+					<tr>
+						<td>Code length (without whitespace)</td>
+						<td align="right" class="text-mono">[[${@fmt.number(p.codeLength)}]]</td>
+					</tr>
+				</table>
+				<div style="height: 1px; background: var(--border-subtle); margin: 8px 0;"></div>
+			</th:block>
+		</div>
+
+		<th:block th:with="top15=${result.playerResultsTop15},
+				me=${username == null ? null : result.playerResults.get(username)},
+				meExtra=${me != null && top15.get(username) == null}">
+
+		<div class="centerElement">
+			<h3>Cash Flow Over Time <span class="text-sm text-muted">(Top 15 players, lowest figure per day)</span></h3>
+
+			<script src="js/RGraph.common.core.js"></script>
+	    	<script src="js/RGraph.line.js"></script>
+	    	<canvas id="cvs" width="700" height="600">[No canvas support]</canvas>
+			<div id="labels">Legend: </div>
+			<script th:inline="javascript">
+				var jsonData = /*[[${top15.values().![statistics.cashHtml]}]]*/ [];
+				var labelData = /*[[${top15.keySet()}]]*/ [];
+				var labelColors = ['#00ff88', '#ffffff', '#ffd700', '#ff44ff', '#888888', '#00cc44', '#88ff00', '#cc0044', '#0044cc', '#888800', '#000000', '#ff8800', '#8800cc', '#c0c0c0', '#00cccc'];
+				if (/*[[${meExtra}]]*/ false) {
+		    		jsonData.push(/*[[${me?.statistics?.cashHtml}]]*/ []);
+		    		labelData.push(/*[[${username}]]*/ "");
+		    		labelColors.push('#ff4466');
+				}
+
+	    		var maxMoney = /*[[${result.upperCashBoundary}]]*/ 0;
+		    	var line = new RGraph.Line('cvs', jsonData)
+		    	.Set('ymax', maxMoney)
+		    	.Set('ylabels.count', maxMoney/50000)
+		        .Set('numxticks', 12)
+		        .Set('numyticks', maxMoney/50000)
+		        .Set('hmargin', 0)
+		        .Set('background.grid.autofit.numvlines', 12)
+		        .Set('background.grid.autofit.numhlines', maxMoney/50000)
+		        .Set('background.grid.dotted', true)
+		        .Set('colors', labelColors)
+		        .Set('linewidth', 1)
+		        .Set('gutter.left', 70)
+		        .Set('gutter.right', 15)
+		        .Set('labels',['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan'])
+		        .Draw();
+
+		    	for(var i = 0 ; i < labelData.length ; i++) {
+		    		$("#labels").append("<span style='color:"+labelColors[i]+"'>"+labelData[i]+"</span> - ");
+		    	}
+	    	</script>
+	    </div>
+
+		<th:block th:if="${me != null}">
+			<div id="customGraph" class="centerElement">
+		    </div>
+			<script th:inline="javascript">
+				// getCustomHtml() is a JavaScript array literal of numbers, made by the engine
+				var jsonDataCustom = [ /*[(${me.statistics.getCustomHtml()})]*/ ];
+				var jsonDataCustomNames = /*[[${ {me.statistics.getCustomStatisticsName(0), me.statistics.getCustomStatisticsName(1), me.statistics.getCustomStatisticsName(2), me.statistics.getCustomStatisticsName(3), me.statistics.getCustomStatisticsName(4)} }]]*/ [];
+
+				for(var i = 0 ; i < jsonDataCustom.length ; i++) {
+					// the names come from the player's script: add them as text, not HTML
+					$("#customGraph").append($("<h3>").text("Custom Statistics: "+jsonDataCustomNames[i]));
+					$("#customGraph").append("<canvas id='cvsCustom"+i+"' width='700' height='600'>[No canvas support]</canvas><br/>");
+
+			    	var line = new RGraph.Line('cvsCustom'+i, jsonDataCustom[i])
+				        .Set('numxticks', 12)
+				        .Set('hmargin', 0)
+				        .Set('background.grid.autofit.numvlines', 12)
+				        .Set('background.grid.dotted', true)
+				        .Set('linewidth', 1)
+				        .Set('gutter.left', 70)
+				        .Set('gutter.right', 15)
+				        .Set('colors', ['#00ff88'])
+				        .Set('labels',['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan'])
+				        .Draw();
+				}
+	    	</script>
+
+			<div class="centerElement">
+				<h3>Your Debug Log</h3>
+				<!--/* the engine escapes the player's output when it writes the debug log */-->
+				<div class="log" th:utext="${me.debug}"></div>
+			</div>
+		</th:block>
+		</th:block>
+		</th:block>
+
+</th:block>
+</html>

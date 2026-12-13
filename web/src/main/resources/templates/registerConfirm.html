@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::content}, null)}">
+  <th:block th:fragment="content">
+
+		<div style="max-width: 520px; margin: 40px auto; text-align: center;">
+			<div class="centerElement" style="border-left: 3px solid var(--accent-red);">
+				<h2 class="text-red">Email Confirmation Error</h2>
+				<p class="text-secondary">The registration key either never existed, was created longer than 48 hours ago, or is already confirmed.</p>
+				<div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
+					<a href="Register.action" class="nav-link nav-link-accent">Register new account</a>
+					<a href="Landing.action" class="nav-link">Back to login</a>
+				</div>
+				<p class="text-muted text-xs" style="margin-top: 16px;">If you registered but never confirmed your email, you can re-send the confirmation after logging in.</p>
+			</div>
+		</div>
+
+	</th:block>
+</html>

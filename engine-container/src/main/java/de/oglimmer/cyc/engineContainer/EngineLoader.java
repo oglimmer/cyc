@@ -4,7 +4,6 @@ import java.io.File;
 import java.io.FilenameFilter;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.security.Policy;
 import java.util.concurrent.TimeUnit;
 
 import org.xeustechnologies.jcl.JarClassLoader;
@@ -72,7 +71,8 @@ public class EngineLoader {
 		return (String) m.invoke(obj);
 	}
 
-	protected Object createGameRunStarter() throws InstantiationException, IllegalAccessException,
+	// synchronized: JCL loads classes unsafely when two games start at the same moment
+	protected synchronized Object createGameRunStarter() throws InstantiationException, IllegalAccessException,
 			ClassNotFoundException {
 		JclObjectFactory factory = JclObjectFactory.getInstance();
 		return factory.create(jcl, "de.oglimmer.cyc.GameRunStarter");
@@ -80,8 +80,6 @@ public class EngineLoader {
 
 	protected void initClassLoader() {
 		jcl = new JarClassLoader();
-		// Needed for proper garbage collection of the old JarClassLoader inside sun.security.provider.PolicyFile
-		Policy.getPolicy().refresh();
 
 		jcl.add(baseDir + currentDir);
 	}

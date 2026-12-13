@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::content}, 'max-width:1200px')}">
+<th:block th:fragment="content">
+
+  		<div class="centerElement" style="display: flex; align-items: center; justify-content: space-between;">
+			<h2 class="mb-0">Code for <span class="text-green" th:utext="${companyName}"></span></h2>
+			<a th:href="@{GameRunDetails.action(gameRunId=${gameRunId})}" class="nav-link">Back to details</a>
+		</div>
+
+		<div class="centerElement">
+			<div class="editor-wrapper" style="height:800px;"><pre id="editor" th:text="${companyCode}"></pre></div>
+		</div>
+
+		<script src="src-min-noconflict/ace.js" type="text/javascript" charset="utf-8"></script>
+		<script>
+		    var editor = ace.edit("editor");
+		    editor.setTheme("ace/theme/terminal");
+		    editor.getSession().setMode("ace/mode/javascript");
+		    // the bundled JSHint only knows ES6 and would flag modern JavaScript as errors; the engine reports real ones
+		    editor.getSession().setUseWorker(false);
+		    editor.setReadOnly(true);
+		</script>
+
+</th:block>
+</html>

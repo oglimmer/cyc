@@ -36,7 +36,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class TcpHandler implements Closeable {
 
-	/* used in security.policy as well & de.oglimmer.cyc.web.GameExecutor.getClientSocket() */
+	/* used in de.oglimmer.cyc.web.GameExecutor.getClientSocket() as well */
 	public static final int SERVER_PORT = 9998;
 
 	@Getter

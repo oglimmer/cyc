@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::content}, null)}">
+  <th:block th:fragment="content">
+
+		<div style="max-width: 520px; margin: 40px auto; text-align: center;">
+			<div class="centerElement">
+				<h2 class="text-green">Check Your Email</h2>
+				<p>We've sent a confirmation email to <strong class="text-cyan">[[${email}]]</strong>.</p>
+				<p class="text-secondary text-sm">Please check your inbox (and spam folder) and click the link to confirm your email address within 48 hours.</p>
+			</div>
+		</div>
+
+	</th:block>
+</html>

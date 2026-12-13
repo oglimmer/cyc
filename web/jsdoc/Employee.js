@@ -36,4 +36,12 @@ function Employee() {
 	*/
 	this.establishment;
 
+
+	/**
+	 * Lays this employee off. Same as company.humanResources.layOff(employee).
+	 * 
+	 * @method
+	 */
+	this.layOff = function() {
+	};
 }

@@ -1,6 +1,0 @@
----
-# base values
-couchdb_server_url_proto: "http"
-couchdb_server_url_host: "127.0.0.1"
-couchdb_server_url_port: "5984"
-couchdb_schema_name: "cyc"

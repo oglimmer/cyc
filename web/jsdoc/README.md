@@ -11,6 +11,8 @@ To see an overview of <a href="classes.list.html">all classes</a> go here.
 
 <h2>General hints</h2>
 
+* New scripts use hooks: `export default { daily(game, stats) {...}, ... }`. See <a href="global.html#Hooks">Hooks</a> and the <a href="Game.html">Game</a> class. Old scripts with `company.doDaily = function() {...}` still work.
+
 * You will never need to (and you cannot) create your own new objects. If you need something you can always get it from somewhere, for example
 Food is delivered to company.foodDelivery = function(foodDelivery) after you have've ordered it via company.grocer.order(...).
 

@@ -7,7 +7,9 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
-import org.mozilla.javascript.RhinoException;
+import org.graalvm.polyglot.Context;
+import org.graalvm.polyglot.PolyglotException;
+import org.graalvm.polyglot.Value;
 
 import de.oglimmer.cyc.collections.CycCollections;
 import de.oglimmer.cyc.collections.JavaScriptList;
@@ -43,6 +45,13 @@ public class Company implements ICompany {
 	private Menu menu;
 
 	private List<Establishment> establishments = new ArrayList<>();
+
+	/** This player's JavaScript world; package-private, so scripts cannot see it. */
+	Context jsContext;
+
+	/** v2 scripts only: the `export default` object and the `game` argument for its hooks. Null for v1 scripts. */
+	Value hooks;
+	GameView view;
 
 	public Company(Game game, String name, Grocer grocer) {
 		this.game = game;
@@ -144,121 +153,100 @@ public class Company implements ICompany {
 	}
 
 	void callLaunch() {
-		try {
-			if (launch != null) {
-				ThreadLocal.setCompany(this);
-				long time = System.nanoTime();
-				launch.run();
-				game.getResult().getCreateNotExists(getName()).addRunTime("launch", System.nanoTime() - time);
-			}
-		} catch (RhinoException e) {
-			if (!(e.getCause() instanceof GameException)) {
-				String formattedStackTrace = ExceptionConverter.convertToString(e);
-				game.getResult().addError(formattedStackTrace);
-				log.error("Failed to call the company.launch handler. Player " + name + " bankrupt", e);
-				setBankruptFromError(formattedStackTrace);
-			}
+		if (hooks != null) {
+			callHook("launch", "launch");
+		} else if (launch != null) {
+			runScript("launch", launch);
 		}
 	}
 
 	void callWeekly() {
-		try {
-			if (doWeekly != null) {
-				ThreadLocal.setCompany(this);
-				long time = System.nanoTime();
-				doWeekly.run();
-				game.getResult().getCreateNotExists(getName()).addRunTime("weekly", System.nanoTime() - time);
-			}
-		} catch (RhinoException e) {
-			if (!(e.getCause() instanceof GameException)) {
-				String formattedStackTrace = ExceptionConverter.convertToString(e);
-				game.getResult().addError(formattedStackTrace);
-				log.error("Failed to call the company.launch handler. Player " + name + " bankrupt", e);
-				setBankruptFromError(formattedStackTrace);
-			}
+		if (hooks != null) {
+			callHook("weekly", "weekly");
+		} else if (doWeekly != null) {
+			runScript("weekly", doWeekly);
 		}
-		ThreadLocal.resetCompany();
 	}
 
 	void callDaily() {
-		try {
-			if (doDaily != null) {
-				ThreadLocal.setCompany(this);
-				long time = System.nanoTime();
-				doDaily.run(game.getDailyStatisticsManager().getLastDay(this));
-				game.getResult().getCreateNotExists(getName()).addRunTime("daily", System.nanoTime() - time);
-			}
-		} catch (RhinoException e) {
-			if (!(e.getCause() instanceof GameException)) {
-				String formattedStackTrace = ExceptionConverter.convertToString(e);
-				game.getResult().addError(formattedStackTrace);
-				log.error("Failed to call the company.launch handler. Player " + name + " bankrupt", e);
-				setBankruptFromError(formattedStackTrace);
-			}
+		DailyStatistics stats = game.getDailyStatisticsManager().getLastDay(this);
+		if (hooks != null) {
+			callHook("daily", "daily", stats);
+		} else if (doDaily != null) {
+			runScript("daily", () -> doDaily.run(stats));
 		}
-		ThreadLocal.resetCompany();
 	}
 
 	void callMonthly() {
-		try {
-			if (doMonthly != null) {
-				ThreadLocal.setCompany(this);
-				long time = System.nanoTime();
-				doMonthly.run();
-				game.getResult().getCreateNotExists(getName()).addRunTime("monthly", System.nanoTime() - time);
-			}
-		} catch (RhinoException e) {
-			if (!(e.getCause() instanceof GameException)) {
-				String formattedStackTrace = ExceptionConverter.convertToString(e);
-				game.getResult().addError(formattedStackTrace);
-				log.error("Failed to call the company.doMonthly handler. Player " + name + " bankrupt", e);
-				setBankruptFromError(formattedStackTrace);
-			}
+		if (hooks != null) {
+			callHook("monthly", "monthly");
+		} else if (doMonthly != null) {
+			runScript("monthly", doMonthly);
 		}
-		ThreadLocal.resetCompany();
 	}
 
 	void callHiringProcessCompany(ApplicationProfiles ap) {
-		humanResources.callHiringProcessCompany(this, ap);
+		if (hooks != null) {
+			callHook("hiring", "hiringProcess", ap);
+		} else if (humanResources.hiringProcess != null) {
+			runScript("hiringProcess", () -> humanResources.hiringProcess.run(ap));
+		}
 	}
 
 	void callRealEstateAgent(RealEstateProfiles ap) {
-		if (realEstateAgent != null) {
-			try {
-				ThreadLocal.setCompany(this);
-				long time = System.nanoTime();
-				realEstateAgent.run(ap);
-				game.getResult().getCreateNotExists(getName()).addRunTime("realEstateAgent", System.nanoTime() - time);
-			} catch (RhinoException e) {
-				if (!(e.getCause() instanceof GameException)) {
-					String formattedStackTrace = ExceptionConverter.convertToString(e);
-					game.getResult().addError(formattedStackTrace);
-					log.error("Failed to call the company.realEstateAgent handler. Player " + name + " bankrupt", e);
-					setBankruptFromError(formattedStackTrace);
-				}
-			}
+		if (hooks != null) {
+			callHook("realEstate", "realEstateAgent", ap);
+		} else if (realEstateAgent != null) {
+			runScript("realEstateAgent", () -> realEstateAgent.run(ap));
 		}
-		ThreadLocal.resetCompany();
 	}
 
 	void callFoodDelivery(FoodDelivery fd) {
 		log.debug("Food delivery for {} = {}", name, fd);
-		try {
-			if (foodDelivery != null) {
-				ThreadLocal.setCompany(this);
-				long time = System.nanoTime();
-				foodDelivery.run(fd);
-				game.getResult().getCreateNotExists(getName()).addRunTime("foodDelivery", System.nanoTime() - time);
+		if (hooks != null) {
+			callHook("foodDelivery", "foodDelivery", fd);
+		} else if (foodDelivery != null) {
+			runScript("foodDelivery", () -> foodDelivery.run(fd));
+		}
+	}
+
+	/**
+	 * Calls hook(game, arg) on a v2 script's `export default` object, if the script has that hook. The lookup runs
+	 * inside runScript, because a getter or Proxy in the player's object is player code too.
+	 */
+	private void callHook(String hook, String handler, Object... arg) {
+		runScript(handler, () -> {
+			if (hooks.canInvokeMember(hook)) {
+				Object[] args = new Object[arg.length + 1];
+				args[0] = view;
+				System.arraycopy(arg, 0, args, 1, arg.length);
+				hooks.invokeMember(hook, args);
 			}
-		} catch (RhinoException e) {
-			if (!(e.getCause() instanceof GameException)) {
-				String formattedStackTrace = ExceptionConverter.convertToString(e);
+		});
+	}
+
+	/**
+	 * Runs one call into this player's script. A script error (or running too long) makes the player bankrupt. A
+	 * GameException thrown by the game API (e.g. out of money) is not the script's fault and is ignored.
+	 */
+	void runScript(String handler, Runnable call) {
+		try {
+			ThreadLocal.setCompany(this);
+			long time = System.nanoTime();
+			game.getSandbox().call(jsContext, call);
+			game.getResult().getCreateNotExists(getName()).addRunTime(handler, System.nanoTime() - time);
+		} catch (PolyglotException e) {
+			if (!(e.isHostException() && e.asHostException() instanceof GameException)) {
+				String formattedStackTrace = e.isCancelled()
+						? "Exceeded runtime of " + ScriptSandbox.maxRuntimeMillis / 1000 + " seconds in " + handler
+						: ExceptionConverter.convertToString(e);
 				game.getResult().addError(formattedStackTrace);
-				log.error("Failed to call the company.launch handler. Player " + name + " bankrupt", e);
+				log.error("Failed to call the company." + handler + " handler. Player " + name + " bankrupt", e);
 				setBankruptFromError(formattedStackTrace);
 			}
+		} finally {
+			ThreadLocal.resetCompany();
 		}
-		ThreadLocal.resetCompany();
 	}
 
 	double getTotalAssets() {

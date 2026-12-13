@@ -19,7 +19,10 @@ public class GameServer {
 	public static void main(String[] args) {
 		assert System.getProperty("cyc.home") != null;
 		CycStatistics.INSTANCE.toString();
-		armSecurityManager();
+		// Java logging and GraalJS each add a shutdown hook on first use, and the hook thread keeps the class loader
+		// of whoever triggered it. Trigger both here, so no hot-swapped engine class loader gets pinned forever.
+		java.util.logging.LogManager.getLogManager();
+		org.graalvm.polyglot.Engine.newBuilder().option("engine.WarnInterpreterOnly", "false").build().close();
 		startServer();
 	}
 
@@ -31,14 +34,6 @@ public class GameServer {
 			log.error("Failed to start StartEngine", e);
 		} finally {
 			tcpHandler.close();
-		}
-	}
-
-	private static void armSecurityManager() {
-		if ("disable".equalsIgnoreCase(System.getProperty("cyc.security", "enabled"))) {
-			log.error("SecurityManager disbaled!");
-		} else {
-			System.setSecurityManager(new SecurityManager());
 		}
 	}
 

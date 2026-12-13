@@ -1,22 +1,20 @@
 HOW TO REMOTE DEBUG
 ===================
 
-1.) set CYC_ENGINE_CONTAINER to whatever you want
+1.) in docker-compose.yml, service engine: add to JAVA_TOOL_OPTIONS
+    -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:4000
+    and add the port mapping "4000:4000"
 
-2.) cyc_mgmt.sh -b -e -c
+2.) docker compose up --build engine
 
-3.) step inside CYC_ENGINE_CONTAINER and execute:
-
-java -Xdebug -Xrunjdwp:server=y,transport=dt_socket,address=4000,suspend=n -Dcyc.security=disable  -Dcyc.home=. -ea -jar engine-container-jar-with-dependencies.jar
-
-4.) connect a remote debugger at port 4000
+3.) connect a remote debugger at port 4000
 
 HOW TO DEBUG IN ECLIPSE
 =======================
 
 1.) Import all projects into eclipse and add the engine project to the engine-container project
 
-2.) Set -Dcyc.home=logs/../ -Dcyc.security=disable -Dcyc.debug=true -ea
+2.) Set -Dcyc.home=logs/../ -Dcyc.debug=true -ea
 
 3.) Start de.oglimmer.cyc.engineContainer.GameServer
 
@@ -25,5 +23,5 @@ EXTRAS
 
 # check the engine-container/src/main/resources/logback.xml. Remove the loggers for de.oglimmer.cyc.api.* to enable debug logging for certain classes.
 
-# to check the security.policy, remove -Dcyc.security=disable and replace with -Djava.security.policy=security.policy. You also might want to add -Djava.security.debug=access:failure
+# player JavaScript runs on GraalJS (Java 21+), sandboxed by de.oglimmer.cyc.api.ScriptSandbox
  

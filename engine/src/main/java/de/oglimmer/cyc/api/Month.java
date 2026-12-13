@@ -19,6 +19,7 @@ public class Month {
 
 	void processMonth(int month) {
 		log.debug("Month: {}", month);
+		game.setCurrentMonth(game.getCurrentMonth() + 1);
 
 		processRealEstateBusiness();
 		processHumanResources();

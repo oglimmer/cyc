@@ -2,7 +2,7 @@ package de.oglimmer.cyc.collections;
 
 import java.util.Iterator;
 
-public interface Container<T> {
+public interface Container<T> extends Iterable<T> {
 
 	int size();
 

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::content}, null)}">
+<th:block th:fragment="content">
+
+		<div class="hero">
+			<h1>Code Your Restaurant</h1>
+			<p>An online multiplayer coding competition. Implement your restaurant management logic in JavaScript and compete against other players every 15 minutes.</p>
+			<div class="hero-links">
+				<a href="Tutorial.action" class="nav-link nav-link-accent">Tutorial</a>
+				<a href="Faq.action" class="nav-link">FAQ</a>
+				<a href="apidocs/index.html" target="_blank" class="nav-link">API Docs</a>
+			</div>
+		</div>
+
+		<!--/* the system message is set by the admin in cyc.properties and may hold HTML */-->
+		<div th:if="${!#strings.isEmpty(systemMessage)}" class="centerElement" style="border-left: 3px solid var(--accent-amber);"
+			th:utext="${systemMessage}"></div>
+
+		<div class="leaderboard">
+			<div class="leaderboard-item">
+				<span class="rank-badge rank-1">1</span>
+				<span th:utext="${threeDayWinner[0]}"></span>
+			</div>
+			<div class="leaderboard-item">
+				<span class="rank-badge rank-2">2</span>
+				<span th:utext="${threeDayWinner[1]}"></span>
+			</div>
+			<div class="leaderboard-item">
+				<span class="rank-badge rank-3">3</span>
+				<span th:utext="${threeDayWinner[2]}"></span>
+			</div>
+		</div>
+		<div class="text-center mb-24">
+			<a href="RunHistory.action" class="text-sm text-muted">Results [[${threeDayWinnerTimeRange}]]</a>
+		</div>
+
+		<div style="max-width: 480px; margin: 0 auto;">
+			<div id="cyrLoginPane">
+				<form method="post" action="Landing.action">
+					<div th:if="${!#lists.isEmpty(errors)}" class="errors">
+						<ul><li th:each="e : ${errors}" th:utext="${e}"></li></ul>
+					</div>
+					<div class="form-group">
+						<label for="email">Email</label>
+						<input type="text" id="email" name="email" th:value="${email}" />
+					</div>
+					<div class="form-group">
+						<label for="password">Password</label>
+						<input type="password" id="password" name="password" />
+					</div>
+					<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+						<input type="submit" name="login" value="Login" class="btn-primary" />
+						<input type="submit" name="forgot" value="Forgot password" class="btn-ghost" />
+					</div>
+					<div th:if="${!registerDisabled}" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle); font-size: 14px; color: var(--text-secondary);">
+						New here?
+						<input type="submit" name="register" value="Create an account" class="btn-ghost" style="margin-left: 8px;" />
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<div th:if="${!#strings.isEmpty(discordClientId)}" class="text-center mt-16">
+			<a href="DiscordLogin.action" class="discord-login">Sign in with Discord</a>
+		</div>
+
+</th:block>
+</html>

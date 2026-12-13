@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::content}, null)}">
+  <th:block th:fragment="content">
+
+	<script>$(function() { $.ajax({ url: "js/zxcvbn.js", dataType: "script", cache: true }); });</script>
+	<script>
+  	function errorDialog(text) {
+  		$("<div title='Error'>"+text+"</div>").dialog({
+	      modal: true,
+	      width: 500,
+	      buttons: {
+	        Ok: function() {
+	          $( this ).dialog( "close" );
+	        }
+	      }
+	    });
+  	}
+  	var PASS_STENGTH=["UNSAFE!","weak","okay","strong", "very strong"];
+  	var passwordStrength = {score:0};
+  	var submitButton;
+  	function checkLegal() {
+  		if(submitButton.value=="Cancel") {
+  			return true;
+  		}
+  		if(document.forms[0].passwordNew.value != "" && passwordStrength.score == 0) {
+  			errorDialog("You need to have a stronger password!");
+  			return false;
+  		}
+  		if(document.forms[0].passwordNew.value != "" && document.forms[0].passwordNew.value != document.forms[0].password2.value) {
+  			errorDialog("The password verification doesn't match the password!");
+  			return false;
+  		}
+  		return true;
+  	}
+  	function passChanged(newVal) {
+  		if(newVal!="") {
+			passwordStrength = zxcvbn(newVal);
+  			$("#passQual").html(PASS_STENGTH[passwordStrength.score]);
+  		} else {
+  			$("#passQual").html("No password change.");
+  		}
+  	}
+	$(document).ready(function() {
+		$('#passwordNew').on('keyup change',function() {
+			passChanged($(this).val());
+		});
+	});
+  	</script>
+
+		<div style="max-width: 480px; margin: 0 auto;">
+			<div class="centerElement">
+				<h2>Edit Profile</h2>
+			</div>
+
+			<div>
+				<div th:if="${!#lists.isEmpty(errors)}" class="errors">
+					<ul><li th:each="e : ${errors}" th:utext="${e}"></li></ul>
+				</div>
+			</div>
+
+			<div class="centerElement">
+				<form method="post" action="EditProfile.action" onsubmit="return checkLegal()">
+					<div class="form-group">
+						<label>Current Password</label>
+						<input type="password" name="passwordOld" />
+					</div>
+					<div class="form-group">
+						<label>New Password</label>
+						<input type="password" id="passwordNew" name="passwordNew" />
+					</div>
+					<div class="form-group">
+						<label>Password Strength</label>
+						<span id="passQual" class="text-secondary">No password change.</span>
+					</div>
+					<div class="form-group">
+						<label>Confirm New Password</label>
+						<input type="password" name="password2" />
+					</div>
+					<div class="form-group">
+						<label>Company Name</label>
+						<input type="text" name="username" th:value="${username}" />
+					</div>
+					<div class="form-group">
+						<label>Email</label>
+						<input type="text" name="email" th:value="${email}" />
+					</div>
+					<div style="display: flex; gap: 8px; margin-top: 20px;">
+						<input type="submit" name="change" value="Save Changes" class="btn-primary" onclick="submitButton=this" />
+						<input type="submit" name="cancel" value="Cancel" class="btn-ghost" onclick="submitButton=this" />
+					</div>
+				</form>
+			</div>
+		</div>
+
+	</th:block>
+</html>

@@ -1,0 +1,43 @@
+# Settings file and impressum image come from the Secret <configSecret> (keys cyc.properties, img.png).
+# It is a SealedSecret: helm/sealed-config.yaml, made with ./oglimmer.sh seal.
+# cyc.properties must point engine.host.full/test to the engine Service: <release name>-engine
+configSecret: cyc-config
+imagePullSecrets:
+  - name: oglimmerregistrykey
+engine:
+  image:
+    repository: registry.oglimmer.com/cyc-engine
+    tag: latest
+    pullPolicy: Always
+  javaOpts: "-XX:MaxRAMPercentage=50"
+  resources:
+    requests:
+      cpu: 250m
+      memory: 700Mi
+    limits:
+      cpu: "2"
+      memory: 1500Mi
+web:
+  image:
+    repository: registry.oglimmer.com/cyc-web
+    tag: latest
+    pullPolicy: Always
+  javaOpts: "-XX:MaxRAMPercentage=50"
+  resources:
+    requests:
+      cpu: 250m
+      memory: 500Mi
+    limits:
+      cpu: "1"
+      memory: 1500Mi
+# Deletes all but the newest <keep> game runs and winner lists from CouchDB.
+cleaner:
+  schedule: "*/15 * * * *"
+  keep: 300
+  image: node:22-alpine
+ingress:
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: "oglimmer-com-dns"
+  host: www.codeyourrestaurant.com
+  tlsSecretName: tls-codeyourrestaurant-ingress-dns

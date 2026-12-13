@@ -41,8 +41,20 @@
     <module>persistence</module>
   </modules>
 
+  <properties>
+    <!-- must match the GraalVM image of the engine (Dockerfile): newer GraalJS fails its version check and runs without JIT -->
+    <graalvm.version>25.0.2</graalvm.version>
+  </properties>
   <build>
     <plugins>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.7.0</version>
+        <configuration>
+          <!-- groovy-all drags in an old TestNG; our tests are JUnit -->
+          <testNGArtifactName>none:none</testNGArtifactName>
+        </configuration>
+      </plugin>
       <!-- Some version of this plugin just "forget" to commit the tag -->
       <plugin>
         <artifactId>maven-release-plugin</artifactId>
@@ -63,12 +75,12 @@
       <dependency>
         <groupId>org.projectlombok</groupId>
         <artifactId>lombok</artifactId>
-        <version>1.18.24</version>
+        <version>1.18.42</version>
       </dependency>
       <dependency>
         <groupId>junit</groupId>
         <artifactId>junit</artifactId>
-        <version>4.11</version>
+        <version>4.13.2</version>
       </dependency>
       <dependency>
         <groupId>com.google.guava</groupId>

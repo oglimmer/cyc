@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::content}, 'max-width:1200px')}">
+<th:block th:fragment="content">
+
+		<div class="portal-topbar">
+			<div class="portal-user">
+				Logged in as <strong th:utext="${companyName}"></strong>
+			</div>
+			<div class="nav-links">
+				<span class="text-xs text-muted">API v[[${apiVersion}]]</span>
+				<a href="apidocs/index.html" target="_blank" class="nav-link">API</a>
+				<a href="Tutorial.action" class="nav-link">Tutorial</a>
+				<a href="Faq.action" class="nav-link">FAQ</a>
+				<a th:if="${hasProfile}" href="EditProfile.action" class="nav-link">Profile</a>
+				<a href="Portal.action?exit=" class="nav-link" style="color: var(--accent-red);">Log out</a>
+			</div>
+		</div>
+
+		<div class="centerElement card-accent">
+			<div class="card-header">
+				<h2>Global Runs</h2>
+				<a href="RunHistory.action" class="text-sm">[[${threeDayWinnerTimeRange}]]</a>
+			</div>
+			<div class="stats-grid">
+				<div class="stat-item">
+					<div class="stat-label">Next Run</div>
+					<div class="stat-value green text-mono" style="font-size: 14px;" id="nextRun">[[${nextRun}]]</div>
+					<div class="text-xs text-muted">UTC</div>
+				</div>
+				<div class="stat-item">
+					<div class="stat-label">Last Winner</div>
+					<div class="stat-value gold">
+						<a href="GameRunDetails.action"><span id="lastWinner" th:utext="${lastWinner}"></span></a>
+					</div>
+				</div>
+				<div class="stat-item">
+					<div class="stat-label">1st Place</div>
+					<div class="stat-value gold" id="threeDayWinner0" th:utext="${threeDayWinner[0]}"></div>
+				</div>
+				<div class="stat-item">
+					<div class="stat-label">2nd Place</div>
+					<div class="stat-value silver" id="threeDayWinner1" th:utext="${threeDayWinner[1]}"></div>
+				</div>
+				<div class="stat-item">
+					<div class="stat-label">3rd Place</div>
+					<div class="stat-value bronze" id="threeDayWinner2" th:utext="${threeDayWinner[2]}"></div>
+				</div>
+			</div>
+		</div>
+
+		<div class="centerElement">
+			<div class="card-header">
+				<h2>Your Code</h2>
+				<span class="text-xs text-muted">(Hint: reset your code from the tutorial page)</span>
+			</div>
+
+			<div class="editor-wrapper" th:style="'height:' + ${editorHeight} + 'px;'"><pre id="editor" th:text="${company}"></pre></div>
+			<div style="display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap;">
+				<button th:if="${testRun}" type="button" id="saveRun" class="btn-primary" onclick="onSubmitForm();">Save and check</button>
+				<button th:if="${fullRun}" type="button" onclick="onSubmitFormFull();">Start global run</button>
+			</div>
+		</div>
+
+		<div class="centerElement">
+			<div class="card-header">
+				<h2>Run Log</h2>
+			</div>
+			<!--/* the engine's run log is HTML made by the engine, with the player's output already escaped */-->
+			<div class="log" th:utext="${output}"></div>
+		</div>
+
+		<script src="src-min-noconflict/ace.js" type="text/javascript" charset="utf-8"></script>
+		<script th:inline="javascript">
+		    var editor = ace.edit("editor");
+		    editor.setTheme("ace/theme/terminal");
+		    editor.getSession().setMode("ace/mode/javascript");
+		    // the bundled JSHint only knows ES6 and would flag modern JavaScript as errors; the engine reports real ones
+		    editor.getSession().setUseWorker(false);
+
+		    function onSubmitFormFull() {
+		    	$.post("Portal.action", { fullRun: "", company: editor.getValue() }, function(returnData) {
+		    		$(".log").html(returnData);
+		    	});
+		    }
+
+		    function onSubmitForm() {
+		    	$("#saveRun").prop("disabled", true);
+		    	$(".log").html("processing request ...");
+		    	$.post("Portal.action", { saveRun: "", company: editor.getValue() }, function(returnData) {
+		    		if (returnData == "ok") {
+		    			$(".log").html("Saved & check run queued.");
+			    		setTimeout(checkForUpdateSaveTest, 1000);
+		    		} else {
+		    			if (returnData.match("^tooFast")) {
+		    				$(".log").html("Saved, but no run queued. You're not allowed to start more runs than every "+returnData.substring(8)+" secs.");
+		    			} else {
+							$(".log").text(returnData);
+		    			}
+			    		$("#saveRun").prop("disabled", false);
+		    		}
+		    	});
+		    }
+
+		    function checkForUpdateGlobalRun() {
+		    	$.get("Portal.action?checkForUpdateGlobalRun=", function(returnData) {
+					$("#lastWinner").html(returnData.lastWinner);
+					$("#threeDayWinner0").html(returnData.threeDayWinner[0]);
+					$("#threeDayWinner1").html(returnData.threeDayWinner[1]);
+					$("#threeDayWinner2").html(returnData.threeDayWinner[2]);
+					$("#nextRun").text(returnData.nextRun);
+		    	}, "json");
+		    	setTimeout(checkForUpdateGlobalRun, 1000*60);
+		    }
+		    setTimeout(checkForUpdateGlobalRun, 1000*60);
+
+		    var lastRun = /*[[${lastRun?.time}]]*/ null;
+		    function checkForUpdateSaveTest() {
+		    	$.get("Portal.action?checkForUpdateSaveTest=&reload=" + Math.random(), function(returnData) {
+		    		if (returnData.lastRun != null && returnData.lastRun != lastRun) {
+		    			lastRun = returnData.lastRun;
+						$(".log").html(returnData.html);
+				    	$("#saveRun").prop("disabled", false);
+		    		} else {
+			    		setTimeout(checkForUpdateSaveTest, 1000);
+		    		}
+		    	}, "json");
+		    }
+		</script>
+
+</th:block>
+</html>

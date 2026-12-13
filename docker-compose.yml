@@ -40,10 +40,7 @@ services:
       db-init:
         condition: service_completed_successfully
     environment:
-      OPTS: >-
-        -Dcyc.properties=/etc/cyc_engine.properties
-      NO_MEM_SETTINGS: "true"
-      JAVA_TOOL_OPTIONS: "-Xms256m -Xmx512m"
+      JAVA_TOOL_OPTIONS: "-Dcyc.properties=/etc/cyc_engine.properties -Xms256m -Xmx512m"
     ports:
       - "9998:9998"
     configs:
@@ -64,8 +61,7 @@ services:
       engine:
         condition: service_started
     environment:
-      JAVA_OPTS: >-
-        -Dcyc.properties=/etc/cyc_web.properties
+      JAVA_TOOL_OPTIONS: "-Dcyc.properties=/etc/cyc_web.properties -Xmx256m"
     ports:
       - "8080:8080"
     configs:
@@ -74,7 +70,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 512M
 
 configs:
   engine-properties:

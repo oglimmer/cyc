@@ -44,6 +44,20 @@ function Console() {
 	this.setDayStatisticDescription = function(type, description) {
 	};
 
+	/**
+	 * Stores today's value for a custom statistics graph, found by its name. The
+	 * first 5 names you use get a graph each; more names are ignored. Do not mix
+	 * with setDayStatistic(type, ...) in one script: both use the same 5 graphs.
+	 * 
+	 * @method 
+	 * @param {String}
+	 *            name the name of the graph, e.g. "Served Units"
+	 * @param {Number}
+	 *            value a value for a given business day
+	 */
+	this.stat = function(name, value) {
+	};
+
 
 }
 

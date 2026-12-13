@@ -16,9 +16,8 @@ public class EvalSignumFunction implements Function {
 	@Override
 	public FunctionResult execute(Evaluator evaluator, String arguments) throws FunctionException {
 		try {
-			Double number = new Double(arguments);
-			Double result = new Double(Math.signum(number.doubleValue()));
-			return new FunctionResult(result.toString(), FunctionConstants.FUNCTION_RESULT_TYPE_NUMERIC);
+			double result = Math.signum(Double.parseDouble(arguments));
+			return new FunctionResult(Double.toString(result), FunctionConstants.FUNCTION_RESULT_TYPE_NUMERIC);
 		} catch (Exception e) {
 			throw new FunctionException("Invalid argument.", e);
 		}

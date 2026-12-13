@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--/* Shared page frame. A page: <html th:replace="~{layout :: page(~{::content}, 'max-width:1200px')}">
+       with its body in <th:block th:fragment="content">. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="page(content, style)" lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CodeYourRestaurant</title>
+<link rel="stylesheet" type="text/css" href="css/styles.css" />
+<link rel="stylesheet" type="text/css" href="css/jquery-ui.min.css" />
+<link rel="stylesheet" type="text/css" href="css/jquery-ui.structure.min.css" />
+<link rel="stylesheet" type="text/css" href="css/jquery-ui.theme.min.css" />
+<script src="js/cookie.js"></script>
+<script src="js/jquery-2.2.0.min.js"></script>
+<script src="js/jquery-ui.min.js"></script>
+</head>
+<body>
+	<header class="site-header">
+		<div class="site-header-inner">
+			<a href="Landing.action" class="site-logo">
+				<div class="site-logo-icon">{}</div>
+				<div class="site-logo-text">Code<span>Your</span>Restaurant</div>
+			</a>
+		</div>
+	</header>
+
+	<main class="center" th:style="${style}"><th:block th:replace="${content}"></th:block></main>
+
+	<footer class="site-footer">
+		<span th:text="${longVersion}"></span> &middot; <a href="Impressum.action">Impressum/Kontakt/Datenschutz</a>
+	</footer>
+</body>
+</html>

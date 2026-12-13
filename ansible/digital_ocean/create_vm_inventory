@@ -1,3 +1,0 @@
-# fix dopy issue with python
-[localhost]
-localhost ansible_python_interpreter=python

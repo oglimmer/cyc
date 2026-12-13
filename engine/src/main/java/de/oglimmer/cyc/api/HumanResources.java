@@ -7,18 +7,14 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import org.mozilla.javascript.RhinoException;
 
 import de.oglimmer.cyc.collections.CycCollections;
 import de.oglimmer.cyc.collections.JavaScriptList;
 import de.oglimmer.cyc.util.CountMap;
-import de.oglimmer.cyc.util.ExceptionConverter;
 import de.oglimmer.cyc.util.LongMutable;
 import de.oglimmer.cyc.util.PublicAPI;
 import de.oglimmer.cyc.util.UndocumentedAPI;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 public class HumanResources implements IHumanResources {
 
 	private List<Employee> employees = new ArrayList<>();
@@ -75,27 +71,6 @@ public class HumanResources implements IHumanResources {
 				it.remove();
 			}
 		}
-	}
-
-	void callHiringProcessCompany(Company company, ApplicationProfiles ap) {
-		if (hiringProcess != null) {
-			try {
-				ThreadLocal.setCompany(company);
-				long time = System.nanoTime();
-				hiringProcess.run(ap);
-				company.getGame().getResult().getCreateNotExists(company.getName())
-						.addRunTime("hiringProcess", System.nanoTime() - time);
-			} catch (RhinoException e) {
-				if (!(e.getCause() instanceof GameException)) {
-					String formattedStackTrace = ExceptionConverter.convertToString(e);
-					company.getGame().getResult().addError(formattedStackTrace);
-					log.error("Failed to call the company.hiringProcess handler. Player " + company.getName()
-							+ " bankrupt", e);
-					company.setBankruptFromError(formattedStackTrace);
-				}
-			}
-		}
-		ThreadLocal.resetCompany();
 	}
 
 	@Override
