@@ -100,6 +100,12 @@
 			<groupId>com.google.guava</groupId>
 			<artifactId>guava</artifactId>
 		</dependency>
+		<dependency>
+			<!-- code editor; served at /webjars/monaco-editor/<version>/, keep the version in step with static/js/editor.js -->
+			<groupId>org.webjars.npm</groupId>
+			<artifactId>monaco-editor</artifactId>
+			<version>0.52.2</version>
+		</dependency>
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

@@ -33,9 +33,9 @@ RUN mvn -B -DskipTests package
 # --------------------------------------------------------------
 FROM node:22-alpine AS apidocs
 WORKDIR /jsdoc
-RUN npm install --no-save jsdoc@4 ink-docstrap@1 taffydb
+RUN npm install --no-save jsdoc@4 clean-jsdoc-theme@4.3.3
 COPY web/jsdoc/ .
-RUN npx jsdoc -d /apidocs -c conf.json -t node_modules/ink-docstrap/template README.md .
+RUN npx jsdoc -d /apidocs -c conf.json README.md .
 
 # --------------------------------------------------------------
 # Stage 3: Web (Spring Boot jar, Java 21)

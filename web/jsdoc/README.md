@@ -1,34 +1,41 @@
-API - Documentation
+API documentation
 ========================================
 
-<h2 id="overview">Overview</h2>
+<h2>Start here</h2>
 
-Use the drop down "Classes" in the menu to select a class or check out the "Globals" for the global variables.
+Your script exports one object with your hooks. The engine calls them during the game:
 
-If you are looking for a starting point, go to <a href="global.html">the globals</a> and start with the company object you always have.
+```js
+/** @type {Hooks} */
+export default {
+    launch({ company }) {
+        company.menu.add("Kebab", [Food.CHICKEN_MEAT, Food.BREAD], 3);
+    },
+    daily({ company }, stats) {
+        company.grocer.order(Food.CHICKEN_MEAT, 100);
+        company.grocer.order(Food.BREAD, 100);
+    },
+};
+```
 
-To see an overview of <a href="classes.list.html">all classes</a> go here.
+* <a href="global.html#Hooks">Hooks</a>: all 7 hooks and when the engine calls them.
+* <a href="Game.html">Game</a>: the first parameter of every hook. It gives you the <a href="Company.html">Company</a>.
+* <a href="global.html">Globals</a>: the constants `Food`, `Job` and `Accessory`.
 
 <h2>General hints</h2>
 
-* New scripts use hooks: `export default { daily(game, stats) {...}, ... }`. See <a href="global.html#Hooks">Hooks</a> and the <a href="Game.html">Game</a> class. Old scripts with `company.doDaily = function() {...}` still work.
+* You never create objects yourself. You get everything from the game, for example the food you ordered with `company.grocer.order(...)` comes in the `foodDelivery` hook.
+* Lists work like read-only arrays: `company.establishments.length`, `company.establishments[0]`, `for (const est of company.establishments)`.
+* Old scripts with `company.doDaily = function() {...}` still work. The engine runs a script in the new style only if a line starts with `export default`.
 
-* You will never need to (and you cannot) create your own new objects. If you need something you can always get it from somewhere, for example
-Food is delivered to company.foodDelivery = function(foodDelivery) after you have've ordered it via company.grocer.order(...).
+<h2>Class categories</h2>
 
-<h2>Class categorization</h2>
-
-The game has not too many classes and they all fall under 4 different categories:
-
-* Central entities: ApplicationProfile, Company, Employee, Establishment, FoodUnit, Grocer, HumanResources, MenuEntry, RealEstateProfile 
-* Containers (all behave also like a List): ApplicationProfiles, FoodDelivery, Menu, RealEstateProfiles
-* Pure data transport classes: DailyStatistics, DataPair, Iterator, List, Set
+* Central entities: ApplicationProfile, Company, Employee, Establishment, FoodUnit, Game, Grocer, HumanResources, MenuEntry, RealEstateProfile
+* Containers (loop with `for...of`, or use `get(i)` and `size()`): ApplicationProfiles, FoodDelivery, Menu, RealEstateProfiles
+* Data classes: DailyStatistics, DataPair, Iterator, List, Set
 * Utility classes: Console
 
-<h2 id="overview">Tutorial</h2>
+<h2>More help</h2>
 
-Click <a href="../Tutorial.action">here</a> to see the tutorial. You can reset your code to default here as well.
-
-<h2 id="overview">FAQ</h2>
-
-Click <a href="../Faq.action">here</a> to see the FAQ.
+* <a href="../Tutorial.action">Tutorial</a>: builds a full script step by step. You can reset your code to the default there.
+* <a href="../Faq.action">FAQ</a>

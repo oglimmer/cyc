@@ -95,6 +95,9 @@ public class ThreeDaysWinnerTest {
 		Assert.assertTrue(result.getThreeDayWinner()[1].contains("c (2x)"));
 		Assert.assertTrue(result.getThreeDayWinner()[2].equals("-"));
 		Assert.assertEquals("b ($100.00)", result.getLastWinner());
+		Assert.assertEquals(2, result.getPlaces().size());
+		Assert.assertEquals(new WinnerResult.Place(List.of("a"), 3), result.getPlaces().get(0));
+		Assert.assertEquals(new WinnerResult.Place(List.of("b", "c"), 2), result.getPlaces().get(1));
 	}
 
 	@Test

@@ -1,20 +1,36 @@
 {
-    "templates": {
-        "systemName"            : "CodeYourRestaurant (1.0.7)",
-        "footer"                : "CodeYourRestaurant - API",
-        "copyright"             : "Created by oglimmer.de",
-        "includeDate"           : "true",
-        "navType"               : "inline",
-        "theme"                 : "spacelab",
-        "linenums"              : "false",
-        "collapseSymbols"       : "false",
-        "inverseNav"            : "false",
-        "outputSourceFiles"     : "true" ,
-        "outputSourcePath"      : "true",
-        "dateFormat"            : "dd.mm.yyyy",
-        "syntaxTheme"           : "default",
-        "sort"                  : "true"
+    "plugins": [
+        "plugins/markdown"
+    ],
+    "markdown": {
+        "idInHeadings": true
+    },
+    "opts": {
+        "template": "node_modules/clean-jsdoc-theme",
+        "readme": "README.md",
+        "theme_opts": {
+            "default_theme": "dark",
+            "homepageTitle": "Code Your Restaurant: API",
+            "title": "<a href='index.html' class='cyc-title'>Code Your Restaurant <span>API</span></a>",
+            "search": true,
+            "include_css": [
+                "./apidocs.css"
+            ],
+            "menu": [
+                {
+                    "title": "Portal",
+                    "link": "../Portal.action"
+                },
+                {
+                    "title": "Tutorial",
+                    "link": "../Tutorial.action"
+                },
+                {
+                    "title": "FAQ",
+                    "link": "../Faq.action"
+                }
+            ],
+            "footer": "Code Your Restaurant: API documentation"
+        }
     }
-
 }
-

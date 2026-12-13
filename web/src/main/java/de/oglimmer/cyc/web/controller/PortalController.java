@@ -41,10 +41,15 @@ public class PortalController {
 	private static Map<String, Object> globalRunStatus() {
 		WinnerResult result = WinnerHistoryCalculation.INSTANCE.calc();
 		Map<String, Object> status = new LinkedHashMap<>();
-		status.put("nextRun", java.text.DateFormat.getDateTimeInstance().format(GameScheduler.getNextRun()));
+		status.put("nextRun", java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d, HH:mm 'UTC'", java.util.Locale.US)
+				.format(GameScheduler.getNextRun().toInstant().atZone(java.time.ZoneOffset.UTC)));
 		status.put("lastWinner", result.getLastWinner());
 		status.put("threeDayWinner", result.getThreeDayWinner());
 		status.put("threeDayWinnerTimeRange", result.getThreeDayWinnerTimeRange().toString());
+		status.put("nextRunEpoch", GameScheduler.getNextRun().getTime());
+		status.put("places", result.getPlaces());
+		status.put("runCount", result.getGameWinnersList().size());
+		status.put("lastGame", result.getGameWinnersList().isEmpty() ? null : result.getGameWinnersList().get(0));
 		return status;
 	}
 
@@ -108,10 +113,11 @@ public class PortalController {
 		}
 	}
 
+	/** The "Global runs" box as HTML, for the portal page to swap in every minute. */
 	@GetMapping(params = "checkForUpdateGlobalRun")
-	@ResponseBody
-	public Map<String, Object> checkForUpdateGlobalRun() {
-		return globalRunStatus();
+	public String checkForUpdateGlobalRun(Model model) {
+		model.addAllAttributes(globalRunStatus());
+		return "globalRuns :: globalRuns";
 	}
 
 	@GetMapping(params = "checkForUpdateSaveTest")

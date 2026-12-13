@@ -1,9 +1,9 @@
 
 /**
-* Container object used as the parameter for the Campaign method realEstateAgent.
+* The real estate offers of the month: the second parameter of the <code>realEstate(game, offers)</code> hook.
 * Container class (behaves like a <a href="List.html">List</a>).<br/>
 * <br/>
-* The parameter in the company.realEstateAgent function. 
+* Loop with <code>for (const offer of offers)</code>.
 * Before looping through the objects of <a href="RealEstateProfile.html">RealEstateProfile</a>
 * you probably want to use one of the sortBy* methods in this class.<br/>
 * If many players are in the game there will more than one city. In this case you can loop through the

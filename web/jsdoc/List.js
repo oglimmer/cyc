@@ -6,7 +6,12 @@
 * @class 
 * @constructor
 * @example
-* // Loop through a list the JavaScript way
+* // A list works like a read-only array: list.length, list[0], const [first] = list
+* for (const element of theList) {
+* 	console.log(element);
+* }
+*
+* // Loop with each:
 * theList.each(function(element) {
 * 	console.log(element);
 * });

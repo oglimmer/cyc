@@ -1,5 +1,6 @@
 //click the Tutorial link in the upper right
 
+/** @type {Hooks} */
 export default {
     launch({ company }) {
         company.menu.add("Kebab", [Food.CHICKEN_MEAT, Food.BREAD], 3);

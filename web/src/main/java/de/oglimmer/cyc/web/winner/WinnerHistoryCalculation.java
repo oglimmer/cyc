@@ -4,9 +4,11 @@ import java.text.NumberFormat;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 import org.ektorp.CouchDbConnector;
 
@@ -58,9 +60,9 @@ public enum WinnerHistoryCalculation {
 	}
 
 	WinnerResult calc(List<GameWinners> listGameWinners, WinnerStartEndDate startEndKey) {
-		String[] lastDayWinners = new ListOfWinners(listGameWinners).calc();
+		ListOfWinners listOfWinners = new ListOfWinners(listGameWinners);
 		String lastWinner = new LastWinner(listGameWinners).calc();
-		return new WinnerResult(lastDayWinners, lastWinner, startEndKey, listGameWinners);
+		return new WinnerResult(listOfWinners.calc(), listOfWinners.places(), lastWinner, startEndKey, listGameWinners);
 	}
 
 	@AllArgsConstructor
@@ -69,13 +71,24 @@ public enum WinnerHistoryCalculation {
 		private List<GameWinners> listGameWinners;
 
 		private String[] calc() {
-			if (listGameWinners.isEmpty()) {
-				return calcNoWinners();
-			} else {
-				AverageMap<String> winAvgTotal = new AverageMap<>();
-				aggregate(listGameWinners, winAvgTotal);
-				return buildStringArray(winAvgTotal);
+			return toStrings(places());
+		}
+
+		/** The top places by number of wins; tied names share a place. Fewer than NUMBER_OF_PLACES_TO_CALC if few won. */
+		List<WinnerResult.Place> places() {
+			AverageMap<String> winAvgTotal = new AverageMap<>();
+			aggregate(listGameWinners, winAvgTotal);
+			CountMap<String> winCount = winAvgTotal.getCount();
+			List<WinnerResult.Place> places = new ArrayList<>(NUMBER_OF_PLACES_TO_CALC);
+			for (int i = 0; i < NUMBER_OF_PLACES_TO_CALC; i++) {
+				List<String> names = new ArrayList<>(winCount.max(i));
+				if (names.isEmpty()) {
+					break;
+				}
+				Collections.sort(names);
+				places.add(new WinnerResult.Place(names, winAvgTotal.get(names.get(0)).getNum()));
 			}
+			return places;
 		}
 
 		private void aggregate(List<GameWinners> listGameWinners, AverageMap<String> winAvgTotal) {
@@ -86,35 +99,18 @@ public enum WinnerHistoryCalculation {
 			}
 		}
 
-		private String[] calcNoWinners() {
-			List<String> resultList = new ArrayList<>(NUMBER_OF_PLACES_TO_CALC);
+		/** Format: "name (wins x)", tied names joined by ", ", "-" for an empty place. */
+		private String[] toStrings(List<WinnerResult.Place> places) {
+			String[] result = new String[NUMBER_OF_PLACES_TO_CALC];
 			for (int i = 0; i < NUMBER_OF_PLACES_TO_CALC; i++) {
-				resultList.add("-");
-			}
-			return resultList.toArray(new String[NUMBER_OF_PLACES_TO_CALC]);
-		}
-
-		private String[] buildStringArray(AverageMap<String> winAvgTotal) {
-			CountMap<String> winCount = winAvgTotal.getCount();
-			List<String> resultList = new ArrayList<>(NUMBER_OF_PLACES_TO_CALC);
-			for (int i = 0; i < NUMBER_OF_PLACES_TO_CALC; i++) {
-				resultList.add(buildString(i, winAvgTotal, winCount));
-			}
-			return resultList.toArray(new String[NUMBER_OF_PLACES_TO_CALC]);
-		}
-
-		private String buildString(int pos, AverageMap<String> winAvgTotal, CountMap<String> winCount) {
-			StringBuilder threeDayWinnerBuff = new StringBuilder(64);
-			for (String name : winCount.max(pos)) {
-				if (threeDayWinnerBuff.length() > 0) {
-					threeDayWinnerBuff.append(", ");
+				result[i] = "-";
+				if (i < places.size()) {
+					WinnerResult.Place place = places.get(i);
+					result[i] = place.getNames().stream().map(n -> n + " (" + place.getWins() + "x)")
+							.collect(Collectors.joining(", "));
 				}
-				threeDayWinnerBuff.append(name + " (" + winAvgTotal.get(name).getNum() + "x)");
 			}
-			if (threeDayWinnerBuff.length() == 0) {
-				threeDayWinnerBuff.append("-");
-			}
-			return threeDayWinnerBuff.toString();
+			return result;
 		}
 
 	}

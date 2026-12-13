@@ -16,37 +16,7 @@
 			</div>
 		</div>
 
-		<div class="centerElement card-accent">
-			<div class="card-header">
-				<h2>Global Runs</h2>
-				<a href="RunHistory.action" class="text-sm">[[${threeDayWinnerTimeRange}]]</a>
-			</div>
-			<div class="stats-grid">
-				<div class="stat-item">
-					<div class="stat-label">Next Run</div>
-					<div class="stat-value green text-mono" style="font-size: 14px;" id="nextRun">[[${nextRun}]]</div>
-					<div class="text-xs text-muted">UTC</div>
-				</div>
-				<div class="stat-item">
-					<div class="stat-label">Last Winner</div>
-					<div class="stat-value gold">
-						<a href="GameRunDetails.action"><span id="lastWinner" th:utext="${lastWinner}"></span></a>
-					</div>
-				</div>
-				<div class="stat-item">
-					<div class="stat-label">1st Place</div>
-					<div class="stat-value gold" id="threeDayWinner0" th:utext="${threeDayWinner[0]}"></div>
-				</div>
-				<div class="stat-item">
-					<div class="stat-label">2nd Place</div>
-					<div class="stat-value silver" id="threeDayWinner1" th:utext="${threeDayWinner[1]}"></div>
-				</div>
-				<div class="stat-item">
-					<div class="stat-label">3rd Place</div>
-					<div class="stat-value bronze" id="threeDayWinner2" th:utext="${threeDayWinner[2]}"></div>
-				</div>
-			</div>
-		</div>
+		<section th:replace="~{globalRuns :: globalRuns}"></section>
 
 		<div class="centerElement">
 			<div class="card-header">
@@ -69,13 +39,11 @@
 			<div class="log" th:utext="${output}"></div>
 		</div>
 
-		<script src="src-min-noconflict/ace.js" type="text/javascript" charset="utf-8"></script>
+		<script src="webjars/monaco-editor/0.52.2/min/vs/loader.js"></script>
+		<script src="js/editor.js"></script>
 		<script th:inline="javascript">
-		    var editor = ace.edit("editor");
-		    editor.setTheme("ace/theme/terminal");
-		    editor.getSession().setMode("ace/mode/javascript");
-		    // the bundled JSHint only knows ES6 and would flag modern JavaScript as errors; the engine reports real ones
-		    editor.getSession().setUseWorker(false);
+		    var editor;
+		    createCodeEditors(["editor"], false, function (e) { editor = e[0]; });
 
 		    function onSubmitFormFull() {
 		    	$.post("Portal.action", { fullRun: "", company: editor.getValue() }, function(returnData) {
@@ -101,14 +69,27 @@
 		    	});
 		    }
 
+		    // "in 14 min" and the time in the player's own time zone, from data-next-run (epoch ms)
+		    function showNextRun() {
+		    	var el = document.querySelector("#globalRuns [data-next-run]");
+		    	if (!el) return;
+		    	var at = new Date(Number(el.getAttribute("data-next-run")));
+		    	var min = Math.ceil((at - Date.now()) / 60000);
+		    	el.textContent = min <= 0 ? "starting now"
+		    		: min < 60 ? "in " + min + " min"
+		    		: "in " + Math.floor(min / 60) + " h " + (min % 60) + " min";
+		    	document.querySelector("#globalRuns .gr-at").textContent =
+		    		at.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) + ", your time";
+		    }
+		    showNextRun();
+		    setInterval(showNextRun, 1000*15);
+
 		    function checkForUpdateGlobalRun() {
-		    	$.get("Portal.action?checkForUpdateGlobalRun=", function(returnData) {
-					$("#lastWinner").html(returnData.lastWinner);
-					$("#threeDayWinner0").html(returnData.threeDayWinner[0]);
-					$("#threeDayWinner1").html(returnData.threeDayWinner[1]);
-					$("#threeDayWinner2").html(returnData.threeDayWinner[2]);
-					$("#nextRun").text(returnData.nextRun);
-		    	}, "json");
+		    	$.get("Portal.action?checkForUpdateGlobalRun=", function(html) {
+		    		// no bar animation on a refresh: it is only for the first look
+		    		$("#globalRuns").replaceWith($(html).addClass("gr-still"));
+		    		showNextRun();
+		    	}, "html");
 		    	setTimeout(checkForUpdateGlobalRun, 1000*60);
 		    }
 		    setTimeout(checkForUpdateGlobalRun, 1000*60);

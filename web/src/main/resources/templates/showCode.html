@@ -11,15 +11,9 @@
 			<div class="editor-wrapper" style="height:800px;"><pre id="editor" th:text="${companyCode}"></pre></div>
 		</div>
 
-		<script src="src-min-noconflict/ace.js" type="text/javascript" charset="utf-8"></script>
-		<script>
-		    var editor = ace.edit("editor");
-		    editor.setTheme("ace/theme/terminal");
-		    editor.getSession().setMode("ace/mode/javascript");
-		    // the bundled JSHint only knows ES6 and would flag modern JavaScript as errors; the engine reports real ones
-		    editor.getSession().setUseWorker(false);
-		    editor.setReadOnly(true);
-		</script>
+		<script src="webjars/monaco-editor/0.52.2/min/vs/loader.js"></script>
+		<script src="js/editor.js"></script>
+		<script>createCodeEditors(["editor"], true);</script>
 
 </th:block>
 </html>

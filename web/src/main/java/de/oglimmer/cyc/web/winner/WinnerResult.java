@@ -14,6 +14,9 @@ public class WinnerResult {
 	 */
 	private String[] threeDayWinner;
 
+	/** The same top places as threeDayWinner, as data. Only places someone won. */
+	private List<Place> places;
+
 	/**
 	 * Format: "Company name (total-assets-in-dollars)"
 	 */
@@ -22,5 +25,12 @@ public class WinnerResult {
 	private WinnerStartEndDate threeDayWinnerTimeRange;
 
 	private List<GameWinners> gameWinnersList;
+
+	@Value
+	public static class Place {
+		/** More than one name on a tie. */
+		List<String> names;
+		long wins;
+	}
 
 }

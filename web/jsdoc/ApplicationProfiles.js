@@ -1,9 +1,9 @@
 
 /**
-* Container object used as the parameter for the HumanResources method hiringProcess.
+* The applicants of the month: the second parameter of the <code>hiring(game, applicants)</code> hook.
 * Container class (behaves like a <a href="List.html">List</a>).<br/>
 * <br/>
-* The parameter in the company.humanResources.hiringProcess function. 
+* Loop with <code>for (const applicant of applicants)</code>.
 * Before looping through the objects of <a href="ApplicationProfile.html">ApplicationProfile</a>
 * you probably want to use one of the sortBy* and/or subList method in this class. After
 * sorting you could use lowest/highest attribute to access an element.  

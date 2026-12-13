@@ -79,11 +79,9 @@ function Establishment() {
 	*
 	*
 	* @method 
-	* @param {Object} interiorAccessory A single item (string) or an array of items (string) you want to buy and add to the establishment
+	* @param {...String} interiorAccessory One or more items you want to buy and add to the establishment, e.g. Accessory.COUNTER
 	* @example
-	* company.establishments.get(0).
-	* 	buyInteriorAccessories("COUNTER", "VERTICAL_ROTISSERIE", 
-	* 	"TOASTER", "COFFEE_MACHINE", "BEVERAGE_COOLER");
+	* company.establishments[0].buyInteriorAccessories(Accessory.COUNTER, Accessory.TOASTER, Accessory.OVEN);
 	*/
 	this.buyInteriorAccessories = function(interiorAccessory) {
 		
@@ -104,11 +102,9 @@ function Establishment() {
 	* if it wasn't there at all before the call.
 	*
 	* @method 
-	* @param {Object} interiorAccessory A single item (string) or an array of items (string) you want to buy and add to the establishment
+	* @param {...String} interiorAccessory One or more items you want to buy and add to the establishment, e.g. Accessory.COUNTER
 	* @example
-	* company.establishments.get(0).
-	* 	buyInteriorAccessoriesNotExist("COUNTER", "VERTICAL_ROTISSERIE", 
-	* 	"TOASTER", "COFFEE_MACHINE", "BEVERAGE_COOLER");
+	* company.establishments[0].buyInteriorAccessoriesNotExist(Accessory.COUNTER, Accessory.TOASTER, Accessory.OVEN);
 	*/
 	this.buyInteriorAccessoriesNotExist = function(interiorAccessory) {
 		

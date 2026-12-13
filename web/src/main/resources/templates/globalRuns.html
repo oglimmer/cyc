@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!--/* The "Global runs" box on the portal. PortalController renders it on the page and again every minute for the refresh. */-->
+<section th:fragment="globalRuns" id="globalRuns" class="centerElement card-accent global-runs" aria-labelledby="globalRunsTitle">
+	<div class="card-header">
+		<h2 id="globalRunsTitle">Global runs</h2>
+		<a href="RunHistory.action" class="text-sm">Run history</a>
+	</div>
+
+	<div class="gr-layout">
+		<div class="gr-next">
+			<p class="gr-label">Next run</p>
+			<!--/* the portal script fills in "in 14 min" and the time in the player's time zone */-->
+			<p class="gr-countdown" th:attr="data-next-run=${nextRunEpoch}"></p>
+			<p class="gr-at">[[${nextRun}]]</p>
+
+			<p class="gr-last" th:if="${lastGame != null and lastGame.winnerTotal >= 0}">
+				Last run won by <a href="GameRunDetails.action" th:text="${lastGame.winnerName}"></a>
+				with <span class="gr-money">$[[${#numbers.formatInteger(lastGame.winnerTotal, 1, 'COMMA')}]]</span>.
+			</p>
+			<p class="gr-last" th:if="${lastGame != null and lastGame.winnerTotal < 0}">
+				In the <a href="GameRunDetails.action">last run</a> every company went bankrupt.
+			</p>
+		</div>
+
+		<div class="gr-board">
+			<p class="gr-label">Most wins in the last 3 days</p>
+			<ol class="gr-ranks" th:unless="${#lists.isEmpty(places)}">
+				<li th:each="place, it : ${places}" th:class="'gr-rank gr-rank-' + ${it.count}"
+					th:style="'--share:' + ${place.wins * 100.0 / runCount} + '%'">
+					<span class="gr-pos" th:text="${it.count}"></span>
+					<span class="gr-name" th:text="${#strings.listJoin(place.names, ', ')}"></span>
+					<span class="gr-wins" th:text="${place.wins == 1 ? '1 win' : place.wins + ' wins'}"></span>
+					<span class="gr-bar" aria-hidden="true"><span></span></span>
+				</li>
+			</ol>
+			<p class="gr-of" th:unless="${#lists.isEmpty(places)}" th:text="'of ' + ${runCount} + (${runCount == 1} ? ' run' : ' runs')"></p>
+			<p class="gr-empty" th:if="${#lists.isEmpty(places)}">No company has won a global run in the last 3 days. The next winner shows up here.</p>
+		</div>
+	</div>
+</section>
+</html>

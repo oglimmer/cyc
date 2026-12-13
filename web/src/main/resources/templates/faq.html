@@ -59,14 +59,14 @@
 		</div>
 
 		<div class="centerElement">
-			<div class="faq-question">Q: Why are realEstateAgent and hiringProcess called multiple times per month?</div>
-			<p>Both methods are called iteratively until no profiles remain or no player makes an action. Profiles are created once per month, but the iterative approach ensures everyone gets a chance even if outbidden initially.</p>
+			<div class="faq-question">Q: Why are the realEstate and hiring hooks called multiple times per month?</div>
+			<p>Both hooks are called again and again until no profiles remain or no player makes an action. Profiles are created once per month, but the iterative approach ensures everyone gets a chance even if outbidden initially.</p>
 		</div>
 
 		<div class="centerElement">
 			<div class="faq-question">Q: How can I debug the processing?</div>
 			<p>Use <a href="./apidocs/Console.html" target="apidoc"><code class="text-mono">console.log("...")</code></a> to add lines to your debug log (limited to 12k chars).
-			Draw custom graphs with <a href="./apidocs/Console.html" target="apidoc"><code class="text-mono">console.setDayStatistic(0, value)</code></a> and name them with <code class="text-mono">console.setDayStatisticDescription(0, "name")</code>.</p>
+			Draw up to 5 custom daily graphs with <a href="./apidocs/Console.html" target="apidoc"><code class="text-mono">console.stat("name", value)</code></a>.</p>
 		</div>
 
 		<div class="centerElement">

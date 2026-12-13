@@ -1,0 +1,43 @@
+/* Site look for the API docs (clean-jsdoc-theme, dark). Colors and fonts from static/css/styles.css. */
+/* This file loads before the theme's CSS, so every rule starts with body[data-theme] to win. */
+@font-face { font-family: 'Outfit'; font-weight: 300 800; font-display: swap; src: url('../css/fonts/outfit-latin.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400 700; font-display: swap; src: url('../css/fonts/jetbrains-mono-latin.woff2') format('woff2'); }
+
+body[data-theme="dark"] {
+    --bg-base: #0c0c14; --bg-surface: #13131f; --bg-card: #1a1a2e; --border: #2a2a48;
+    --text: #e8e8f0; --text-2: #8888a0; --green: #00ff88; --cyan: #00d4ff; --gold: #ffd700;
+    background: var(--bg-base); color: var(--text);
+}
+body[data-theme], body[data-theme] .sidebar, body[data-theme] .navbar, body[data-theme] .main-content,
+body[data-theme] h1, body[data-theme] h2, body[data-theme] h3, body[data-theme] h4, body[data-theme] h5, body[data-theme] h6 {
+    font-family: 'Outfit', sans-serif;
+}
+body[data-theme] code, body[data-theme] pre, body[data-theme] .prettyprint, body[data-theme] .name,
+body[data-theme] .signature, body[data-theme] .type-signature, body[data-theme] tt, body[data-theme] kbd {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+body[data-theme] .cyc-title { display: block; padding: 1.5rem 1.5rem 1rem; font-size: 1.25rem; font-weight: 700; color: var(--text); text-decoration: none; }
+body[data-theme] .cyc-title span { color: var(--green); }
+
+body[data-theme="dark"] .sidebar, body[data-theme="dark"] .footer { background: var(--bg-surface); border-right: 1px solid var(--border); }
+body[data-theme="dark"] .sidebar-section-children-container { background: var(--bg-surface); }
+body[data-theme="dark"] .sidebar-section-children a:hover, body[data-theme="dark"] .sidebar-section-title:hover { background: var(--bg-card); }
+body[data-theme="dark"] .sidebar-section-children.active { background: var(--bg-card); box-shadow: inset 3px 0 var(--green); }
+body[data-theme="dark"] .navbar-container { background: var(--bg-base); border-bottom: 1px solid var(--border); }
+body[data-theme="dark"] .navbar-item a:hover { color: var(--green); }
+
+body[data-theme="dark"] a, body[data-theme="dark"] a:active { color: var(--green); }
+body[data-theme="dark"] h1, body[data-theme="dark"] h2, body[data-theme="dark"] h3 { color: var(--text); }
+body[data-theme="dark"] .type-signature { color: var(--cyan); }
+body[data-theme="dark"] .toc-link.is-active-link { color: var(--green); }
+
+body[data-theme="dark"] .prettyprint, body[data-theme="dark"] .prettyprint code, body[data-theme="dark"] .pre-div,
+body[data-theme="dark"] .details { background: var(--bg-card); }
+body[data-theme="dark"] .pre-div { border: 1px solid var(--border); border-radius: 8px; }
+body[data-theme="dark"] .pre-top-bar-container { background: var(--bg-surface); }
+body[data-theme="dark"] :not(pre) > code { background: var(--bg-card); color: var(--green); }
+body[data-theme="dark"] table td, body[data-theme="dark"] .params td { background: var(--bg-surface); }
+body[data-theme="dark"] table thead th, body[data-theme="dark"] .params thead th, body[data-theme="dark"] .props thead th { background: var(--bg-card); }
+body[data-theme] .readme table, body[data-theme] .class-description table { border-collapse: collapse; margin: 1rem 0; }
+body[data-theme] .class-description table td, body[data-theme] .class-description table th { padding: 6px 12px; border: 1px solid var(--border, #ccc); }

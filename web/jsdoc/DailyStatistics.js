@@ -1,6 +1,6 @@
 /**
  * This class holds statistical information about the last business day. It is
- * passed as a parameter to the doDaily callback of the company object.
+ * the second parameter of the <code>daily(game, stats)</code> hook.
  * 
  * @class 
  * @constructor
@@ -130,10 +130,10 @@ function DailyStatistics() {
 	 * @param {Establishment} establishment establishment object. (For backward compatibility an establishment address as string is also allowed)
 	 * @return {} data object per food with method "get".
 	 * @example
-	 * company.establishments.each(function(est) {
-	 *   var data = stats.getMissingIngredientsPerEstablishment(est); 
-	 *   console.log("Missing bread in "+est.address+" = "+data.get("BREAD")); 
-	 * }); 
+	 * for (const est of company.establishments) {
+	 *   const data = stats.getMissingIngredientsPerEstablishment(est);
+	 *   console.log(`Missing bread in ${est.address} = ${data.get(Food.BREAD)}`);
+	 * }
 	 */
 	this.getMissingIngredientsPerEstablishment = function(establishment) {
 	};

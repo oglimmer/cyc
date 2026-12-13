@@ -338,6 +338,109 @@ h3 { font-size: 1.1em; }
 .stat-value.bronze { color: #cd7f32; }
 .stat-value.green { color: var(--accent-green); }
 
+/* --- Global runs box (portal) --- */
+.global-runs { --gold: var(--accent-gold); --silver: #c0c0d0; --bronze: #cd7f32; }
+
+.gr-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 2fr;
+  gap: 32px;
+}
+
+.gr-label {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.gr-next p { margin-top: 0; }
+
+.gr-countdown {
+  min-height: 1.1em;
+  margin-bottom: 2px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent-green);
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-at {
+  min-height: 1.4em;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.gr-last {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.gr-last a { color: var(--text-primary); font-weight: 600; }
+.gr-money { color: var(--accent-gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* one row per place: rank, name, wins; the bar under it is the share of all runs */
+.gr-ranks { list-style: none; margin: 0; padding: 0; }
+
+.gr-rank {
+  display: grid;
+  grid-template-columns: 1.5em 1fr auto;
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 6px;
+  padding: 8px 0;
+}
+
+.gr-pos { font-weight: 700; font-variant-numeric: tabular-nums; }
+.gr-name { font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.gr-wins { font-size: 14px; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.gr-bar {
+  grid-column: 2 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.gr-bar span {
+  display: block;
+  width: var(--share);
+  min-width: 3px;
+  height: 100%;
+  border-radius: 3px;
+  background: currentColor;
+  transform-origin: left;
+  animation: gr-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.gr-rank:nth-child(2) .gr-bar span { animation-delay: 0.08s; }
+.gr-rank:nth-child(3) .gr-bar span { animation-delay: 0.16s; }
+
+.gr-rank-1 .gr-pos, .gr-rank-1 .gr-bar { color: var(--gold); }
+.gr-rank-2 .gr-pos, .gr-rank-2 .gr-bar { color: var(--silver); }
+.gr-rank-3 .gr-pos, .gr-rank-3 .gr-bar { color: var(--bronze); }
+.gr-rank-1 .gr-name { font-size: 1.15em; }
+
+.gr-of { margin: 6px 0 0 calc(1.5em + 10px); font-size: 13px; color: var(--text-muted); }
+.gr-empty { margin: 0; color: var(--text-secondary); }
+
+@keyframes gr-grow { from { transform: scaleX(0); } }
+
+.gr-still .gr-bar span { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-bar span { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .gr-layout { grid-template-columns: 1fr; gap: 24px; }
+}
+
 /* --- Rank Badges --- */
 .rank-badge {
   display: inline-flex;
@@ -500,7 +603,7 @@ table.striped tr:nth-child(odd) {
   background: var(--bg-card);
 }
 
-/* --- Ace Editor container --- */
+/* --- Code editor (Monaco) container --- */
 #editor, #code1, #code2, #code3, #code4, #code5, #code6 {
   margin: 0;
   position: absolute;

@@ -30,6 +30,8 @@
 			</ul>
 			<p class="text-sm text-secondary">Older scripts that set <code class="text-mono">company.doDaily = function() {...}</code> and so on still work. The engine runs a script in the new style only if a line starts with <code class="text-mono">export default</code>.</p>
 
+			<p class="text-sm text-secondary">Keep the line <code class="text-mono">/** @type {Hooks} */</code> above <code class="text-mono">export default</code>: then the editor knows the game API. Type <code class="text-mono">company.</code> or press Ctrl+Space to see what you can use.</p>
+
 			<p>Let's have a look how this works. First we need to set up our <a href="./apidocs/Menu.html" target="apidoc">menu</a>. Let's do that on the launch event.</p>
 
 			<div class="code-block" style="height:50px;"><pre id="code1">launch({ company }) {
@@ -111,16 +113,19 @@
 			</ul>
 		</div>
 
-	<script src="src-min-noconflict/ace.js" type="text/javascript" charset="utf-8"></script>
+	<script src="webjars/monaco-editor/0.52.2/min/vs/loader.js"></script>
+	<script src="js/editor.js"></script>
 	<script>
-	for(var i = 1 ; i < 7; i++) {
-    	var editor = ace.edit("code" + i);
-	    editor.setTheme("ace/theme/terminal");
-	    editor.getSession().setMode("ace/mode/javascript");
-	    // the bundled JSHint only knows ES6 and would flag modern JavaScript as errors; the engine reports real ones
-	    editor.getSession().setUseWorker(false);
-	    editor.setReadOnly(true);
-    }
+	createCodeEditors(["code1", "code2", "code3", "code4", "code5", "code6"], true, function (editors) {
+		editors.forEach(function (ed) {
+			// grow the .code-block to the code's height; + horizontal scrollbar + 2px border (border-box)
+			var fit = function () {
+				ed.getContainerDomNode().parentNode.style.height = (ed.getContentHeight() + ed.getLayoutInfo().horizontalScrollbarHeight + 2) + "px";
+			};
+			ed.onDidContentSizeChange(fit);
+			fit();
+		});
+	});
 
     function replaceCode() {
     	$( "#dialog-confirm" ).dialog({

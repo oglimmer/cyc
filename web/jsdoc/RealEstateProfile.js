@@ -2,8 +2,7 @@
 
 /**
  * Represents a profile during a presentation of an real estate agent. Game entity class.<br/> <br/> 
- * You only deal with this class in company.realEstateAgent
- * function. There you look into all available RealEstateProfile objects and
+ * You get these in the <code>realEstate(game, offers)</code> hook. There you look into all available RealEstateProfile objects and
  * lease at least one restaurant. A place with a high
  * locationQuality*locationSize/leaseCost value is always a good venue. Use the
  * tryLease method to try to lease the restaurant. If more than one player tries

@@ -2,7 +2,7 @@
 /**
 * Represents an application to your company. Game entity class.<br/>
 * <br/>
-* You only deal with this class in company.humanResources.hiringProcess function. There you
+* You get these in the <code>hiring(game, applicants)</code> hook. There you
 * look into all available ApplicationProfile objects and recruit at least one chef and one waiter. Someone with
 * a high qualification/desiredSalary quotient is always a good candidate. Use the offer method to try
 * to hire him/her. If more than one player makes an offer, the candidate will pick the offer with the
@@ -42,9 +42,9 @@ function ApplicationProfile() {
 	 * @param {Number} salary The salary per month you offer. Optional.
 	 * @example <caption>Offer the desired salary</caption>
 	 * // check if we have one waiter
-	 * if (company.humanResources.getEmployees("WAITER").size() < 1) {
+	 * if (company.humanResources.getEmployees(Job.WAITER).length < 1) {
 	 *   // get a waiter profile and make an offer for our first establishment
-	 *   applicationProfiles.subList("WAITER").get(0).offer(company.establishments.get(0));
+	 *   applicants.subList(Job.WAITER).get(0).offer(company.establishments[0]);
 	 * }
 	 */
 	this.offer = function(establishment, salary) {

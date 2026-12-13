@@ -1,40 +1,17 @@
 
 /**
-* This class represents your company. Game entity class. The game engine will create an instance under the name "company" for you.<br/>
-* This diagram shows the order and point in time when a particular function (you implemented) is called by the engine. <br/><br/>
-* The number put in brackets defines the priority. The higher the priority the first it is called, e.g. on a day
-* which is the first of a month (but not the start of a week), the following methods will be called in that order: realEstateAgent, hiringProcess, doMonthly,
-* doDaily, foodDelivery.<br/><br/>
-* <table style="padding:0px;margin:0px;" border="1" cellspacing="0" cellpadding="3">
-	<tr>
-		<th>called once at the<br/>start of the game</th>
-		<th>called at the<br/>start of each month</th>
-		<th>called at the<br/>start of each week</th>
-		<th>called at the<br/>start of each day</th>
-	</tr>
-	<tr>
-		<td>launch (300)</td>
-		<td>realEstateAgent (290)</td>
-		<td>doWeekly (190)</td>
-		<td>doDaily (90)</td>
-	</tr>	
-	<tr>
-		<td></td>
-		<td>hiringProcess (280)</td>
-		<td></td>
-		<td>foodDelivery (80)</td>
-	</tr>	
-	<tr>
-		<td></td>
-		<td>doMonthly(270)</td>
-		<td></td>
-		<td></td>
-	</tr>	
-
-</table>
-* 
+* Your company. Every hook gets it as game.company. Game entity class.<br/><br/>
+* The engine calls your hooks in this order. The higher the number in brackets, the earlier the call. For example,
+* on the first day of a month (that does not start a week) the order is: realEstate, hiring, monthly, daily, foodDelivery.<br/><br/>
+* <table>
+*	<tr><th>once at the start of the game</th><th>start of each month</th><th>start of each week</th><th>start of each day</th></tr>
+*	<tr><td>launch (300)</td><td>realEstate (290)</td><td>weekly (190)</td><td>daily (90)</td></tr>
+*	<tr><td></td><td>hiring (280)</td><td></td><td>foodDelivery (80)</td></tr>
+*	<tr><td></td><td>monthly (270)</td><td></td><td></td></tr>
+* </table>
+* See <a href="global.html#Hooks">Hooks</a> for how to write them.
 *
-* @class 
+* @class
 * @constructor
 */
 function Company() {
@@ -66,7 +43,7 @@ function Company() {
 	this.cash = 50000;
 
 	/** 
-	* CALLBACK METHOD! This gets called once at the start of the game. Implement your callback and assign it to this property. 
+	* <b>Old style only.</b> In a script with "export default" write the <code>launch</code> hook instead. This gets called once at the start of the game.
 	* @member {Function}
 	* @example
 	* company.launch = function() {
@@ -76,7 +53,7 @@ function Company() {
 	this.launch = function() {
 	};
 	/** 
-	* CALLBACK METHOD! This gets called at the start of each day. Implement your callback and assign it to this property.  
+	* <b>Old style only.</b> In a script with "export default" write the <code>daily</code> hook instead. This gets called at the start of each day.
 	* @member {Function}
 	* @example
 	* company.doDaily = function(dailyStatistics) {
@@ -88,7 +65,7 @@ function Company() {
 	this.doDaily = function(dailyStatistics) {
 	};
 	/** 
-	* CALLBACK METHOD! This gets called at the start of each week. Implement your callback and assign it to this property.  
+	* <b>Old style only.</b> In a script with "export default" write the <code>weekly</code> hook instead. This gets called at the start of each week.
 	* @member {Function}
 	* @example
 	* company.doWeekly = function() {
@@ -98,7 +75,7 @@ function Company() {
 	this.doWeekly = function() {
 	};
 	/** 
-	* CALLBACK METHOD! This gets called at the start of each month. Implement your callback and assign it to this property.  
+	* <b>Old style only.</b> In a script with "export default" write the <code>monthly</code> hook instead. This gets called at the start of each month.
 	* @member {Function}
 	* @example
 	* company.doMonthly = function() {
@@ -108,7 +85,7 @@ function Company() {
 	this.doMonthly = function() {
 	};
 	/** 
-	* CALLBACK METHOD! This gets called at the start of each month. Implement your callback and assign it to this property.  
+	* <b>Old style only.</b> In a script with "export default" write the <code>realEstate</code> hook instead. This gets called at the start of each month.
 	* @member {Function}
 	* @example
 	* company.realEstateAgent = function(realEstateProfiles) {
@@ -119,7 +96,7 @@ function Company() {
 	this.realEstateAgent = function(realEstateProfiles) {
 	};
 	/** 
-	* CALLBACK METHOD! This gets called at the start of each day. Implement your callback and assign it to this property.  
+	* <b>Old style only.</b> In a script with "export default" write the <code>foodDelivery</code> hook instead. This gets called at the start of each day.
 	* @member {Function}
 	* @example
 	* company.foodDelivery = function(foodDelivery) {

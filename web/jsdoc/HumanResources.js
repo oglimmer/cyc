@@ -9,7 +9,7 @@
 function HumanResources() {
 
 	/** 
-	* A callback method you might want to implement. It gets called at the start of each month.
+	* <b>Old style only.</b> In a script with "export default" write the <code>hiring</code> hook instead. Gets called at the start of each month.
 	* @member {Function}
 	* @example
 	* company.humanResources.hiringProcess = function(applicationProfiles) {
