@@ -29,21 +29,11 @@ COPY --from=rules-private / rules/
 RUN mvn -B -DskipTests package
 
 # --------------------------------------------------------------
-# Stage 2: API docs for the player JavaScript API (web/jsdoc), served at /apidocs
-# --------------------------------------------------------------
-FROM node:22-alpine AS apidocs
-WORKDIR /jsdoc
-RUN npm install --no-save jsdoc@4 clean-jsdoc-theme@4.3.3
-COPY web/jsdoc/ .
-RUN npx jsdoc -d /apidocs -c conf.json README.md .
-
-# --------------------------------------------------------------
-# Stage 3: Web (Spring Boot jar, Java 21)
+# Stage 2: Web (Spring Boot jar, Java 21)
 # --------------------------------------------------------------
 FROM eclipse-temurin:21-jre AS web
 
 COPY --from=build /build/web/target/web.jar /opt/cyc-web/web.jar
-COPY --from=apidocs /apidocs/ /opt/cyc-web/public/apidocs/
 USER 1000
 WORKDIR /opt/cyc-web
 
@@ -53,7 +43,7 @@ EXPOSE 8080
 CMD ["java", "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-jar", "/opt/cyc-web/web.jar"]
 
 # --------------------------------------------------------------
-# Stage 4: Engine (engine jars; player JavaScript runs on GraalJS)
+# Stage 3: Engine (engine jars; player JavaScript runs on GraalJS)
 # --------------------------------------------------------------
 # GraalVM, not a plain JDK: only GraalVM's JIT compiles the player JavaScript; a plain JDK interprets it (~5x slower games).
 # Keep its major version in step with graalvm.version in pom.xml.

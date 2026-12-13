@@ -1,4 +1,4 @@
-// Types of the game API, for autocomplete in the code editor only. Source of truth: web/jsdoc/*.js.
+// Types of the game API, for autocomplete in the code editor only. Keep in step with the API docs: static/apidocs/index.html.
 
 type FoodName = "SALAD" | "TOMATO" | "ONION" | "BREAD" | "LAMB_MEAT" | "CHICKEN_MEAT" | "BEEF_MEAT" | "CABBAGE" | "SPICES" | "GARLIC_SAUCE";
 type JobName = "CHEF" | "WAITER" | "MANAGER";

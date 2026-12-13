@@ -14,8 +14,8 @@
 
 			<p>You need to write JavaScript code to run your restaurant.
 			Your script exports one object with <code class="text-mono text-green">export default { ... }</code>. The engine calls its functions (we call them hooks).
-			Every hook gets a <code class="text-mono text-green">game</code> object first: <code class="text-mono">game.company</code> is your <a href="./apidocs/Company.html" target="apidoc">Company</a>,
-			<code class="text-mono">game.console</code> is the <a href="./apidocs/Console.html" target="apidoc">Console</a>, and <code class="text-mono">game.day</code> / <code class="text-mono">game.month</code> tell you how long the game has been running.
+			Every hook gets a <code class="text-mono text-green">game</code> object first: <code class="text-mono">game.company</code> is your <a href="./apidocs/index.html#Company" target="apidoc">Company</a>,
+			<code class="text-mono">game.console</code> is the <a href="./apidocs/index.html#Console" target="apidoc">Console</a>, and <code class="text-mono">game.day</code> / <code class="text-mono">game.month</code> tell you how long the game has been running.
 			The constants <code class="text-mono">Food</code>, <code class="text-mono">Job</code> and <code class="text-mono">Accessory</code> hold all valid names, so a typo shows up at once.</p>
 
 			<p><em>All you need to do</em> is implement 7 hooks:</p>
@@ -32,7 +32,7 @@
 
 			<p class="text-sm text-secondary">Keep the line <code class="text-mono">/** @type {Hooks} */</code> above <code class="text-mono">export default</code>: then the editor knows the game API. Type <code class="text-mono">company.</code> or press Ctrl+Space to see what you can use.</p>
 
-			<p>Let's have a look how this works. First we need to set up our <a href="./apidocs/Menu.html" target="apidoc">menu</a>. Let's do that on the launch event.</p>
+			<p>Let's have a look how this works. First we need to set up our <a href="./apidocs/index.html#Menu" target="apidoc">menu</a>. Let's do that on the launch event.</p>
 
 			<div class="code-block" style="height:50px;"><pre id="code1">launch({ company }) {
 	company.menu.add("Kebab", [Food.CHICKEN_MEAT, Food.BREAD], 3);
@@ -51,13 +51,13 @@
 	}
 },</pre></div>
 
-			<p>Since we only want to rent one restaurant, we check the <a href="./apidocs/Establishment.html" target="apidoc">establishments</a> property.
-			Then we get the first element from <a href="./apidocs/RealEstateProfiles.html" target="apidoc">real estate offers</a>
+			<p>Since we only want to rent one restaurant, we check the <a href="./apidocs/index.html#Establishment" target="apidoc">establishments</a> property.
+			Then we get the first element from <a href="./apidocs/index.html#RealEstateProfiles" target="apidoc">real estate offers</a>
 			and try to lease it. The parameter value 0 stands for "we don't want to bribe the real estate agent or the landlord", but
 			if you do so you increase your chances if there are competing offers.</p>
 			<p class="text-sm text-secondary">Since other players may do the same, it is not guaranteed that we get this property. The engine performs multiple rounds until all offerings are rented or bought.</p>
 
-			<p>Now we need <a href="./apidocs/Employee.html" target="apidoc">employees</a> &mdash; at least a chef and a waiter. Let's implement the <code class="text-mono">hiring</code> hook:</p>
+			<p>Now we need <a href="./apidocs/index.html#Employee" target="apidoc">employees</a> &mdash; at least a chef and a waiter. Let's implement the <code class="text-mono">hiring</code> hook:</p>
 
 			<div class="code-block" style="height:150px;"><pre id="code3">hiring({ company }, applicants) {
 	const [est] = company.establishments;
@@ -68,7 +68,7 @@
 	}
 },</pre></div>
 
-			<p>We check our first restaurant for a chef and a waiter. If nobody has that job yet, we filter the <a href="./apidocs/ApplicationProfiles.html" target="apidoc">applicants</a> and make an offer to the first person.</p>
+			<p>We check our first restaurant for a chef and a waiter. If nobody has that job yet, we filter the <a href="./apidocs/index.html#ApplicationProfiles" target="apidoc">applicants</a> and make an offer to the first person.</p>
 
 			<p>Even the simplest restaurant needs a counter to serve food. So we buy one:</p>
 
@@ -87,7 +87,7 @@
 
 			<p>We order 100 units of chicken and bread. Our Kebab uses one of each, so we could sell 100 Kebabs per day. Roughly 100 people per participating player want to eat per day. Food decays after 10 days, but you get a discount for buying in larger quantities.</p>
 
-			<p>As a final step we distribute our <a href="./apidocs/FoodDelivery.html" target="apidoc">food delivery</a>:</p>
+			<p>As a final step we distribute our <a href="./apidocs/index.html#FoodDelivery" target="apidoc">food delivery</a>:</p>
 
 			<div class="code-block" style="height:80px;"><pre id="code6">foodDelivery(game, delivery) {
 	for (const foodUnit of delivery) {

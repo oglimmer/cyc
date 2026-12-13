@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API · Code Your Restaurant</title>
+<style>
+@font-face { font-family: 'Outfit'; font-weight: 300 800; font-display: swap; src: url('../css/fonts/outfit-latin.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400 700; font-display: swap; src: url('../css/fonts/jetbrains-mono-latin.woff2') format('woff2'); }
+
+:root {
+  --bg: #0c0c14; --bg-side: #09090f; --card: #13131f; --card-2: #1a1a2e;
+  --line: #22223a; --text: #e8e8f0; --text-2: #9a9ab2; --muted: #5d5d75;
+  --green: #00ff88; --green-glow: #00ff8818; --cyan: #00d4ff; --gold: #ffd700; --amber: #ffaa00; --red: #ff4466;
+  --sans: 'Outfit', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--sans); }
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre, .sig { font-family: var(--mono); font-size: 0.88em; }
+:not(pre) > code { background: var(--card-2); padding: 1px 6px; border-radius: 4px; color: var(--green); }
+pre { background: #08080e; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; line-height: 1.55; margin: 12px 0; }
+pre .c { color: var(--muted); }
+pre .k { color: #c792ea; }
+pre .s { color: var(--gold); }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* layout */
+.side { position: fixed; inset: 0 auto 0 0; width: 280px; background: var(--bg-side); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.brand { padding: 22px 22px 14px; font-weight: 700; font-size: 18px; color: var(--text); }
+.brand span { color: var(--green); }
+.top-links { padding: 0 22px 14px; display: flex; gap: 14px; font-size: 14px; }
+.top-links a { color: var(--text-2); }
+.search { margin: 0 16px 10px; position: relative; }
+.search input { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 8px; color: var(--text); font: 14px var(--sans); padding: 9px 34px 9px 12px; }
+.search input:focus { border-color: var(--green); outline: none; }
+.search kbd { position: absolute; right: 10px; top: 8px; font: 12px var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+nav { overflow-y: auto; padding: 4px 10px 30px; flex: 1; }
+nav h4 { margin: 18px 12px 6px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+nav a { display: block; padding: 4px 12px; border-radius: 6px; color: var(--text-2); font-size: 14.5px; }
+nav a:hover { background: var(--card); color: var(--text); text-decoration: none; }
+nav a.active { background: var(--green-glow); color: var(--green); }
+nav a.sub { padding-left: 26px; font-family: var(--mono); font-size: 12.5px; }
+nav .none { padding: 8px 12px; color: var(--muted); font-size: 14px; display: none; }
+main { margin-left: 280px; padding: 40px 56px 120px; max-width: 1040px; }
+
+/* content */
+.hero h1 { font-size: 40px; line-height: 1.15; margin: 0 0 10px; font-weight: 700; letter-spacing: -.01em; }
+.hero h1 span { color: var(--green); }
+.hero p { color: var(--text-2); font-size: 18px; margin: 0 0 8px; max-width: 720px; }
+section { border-top: 1px solid var(--line); padding-top: 34px; margin-top: 46px; }
+section > h2 { display: flex; align-items: center; gap: 12px; font-size: 28px; margin: 0 0 8px; font-weight: 650; }
+section > h2 a.anchor, .m-head a.anchor { color: var(--muted); opacity: 0; font-weight: 400; }
+section > h2:hover a.anchor, .m:hover a.anchor { opacity: 1; }
+.tag { font: 600 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid; }
+.tag.entity { color: var(--green); border-color: #00ff8855; }
+.tag.container { color: var(--cyan); border-color: #00d4ff55; }
+.tag.data { color: var(--gold); border-color: #ffd70055; }
+.tag.helper { color: var(--text-2); border-color: var(--line); }
+.lead { color: var(--text-2); max-width: 760px; }
+h3 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 28px 0 10px; font-weight: 600; }
+.note { border-left: 3px solid var(--amber); background: #ffaa000d; padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--text-2); margin: 14px 0; }
+.note b { color: var(--amber); }
+
+.m { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 10px 0; }
+.m:target { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-glow); }
+.m-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.sig { color: var(--text); font-weight: 600; }
+.sig .p { color: var(--text-2); font-weight: 400; }
+.type { font-family: var(--mono); font-size: 13px; color: var(--cyan); }
+.ret { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.ret a, .type a { color: var(--cyan); }
+.badge { font: 600 10.5px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+.badge.rw { color: var(--green); border-color: #00ff8840; }
+.badge.old { color: var(--amber); border-color: #ffaa0040; }
+.m p { margin: 6px 0 0; color: var(--text-2); }
+.params { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14.5px; }
+.params li { padding: 3px 0; color: var(--text-2); }
+.params code { margin-right: 6px; }
+.params .type { margin-right: 8px; }
+
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14.5px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+td { color: var(--text-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chips code { font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 18px 0; }
+.grid a { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: var(--text); }
+.grid a:hover { border-color: var(--green); text-decoration: none; }
+.grid a small { display: block; color: var(--text-2); font-size: 13.5px; margin-top: 2px; }
+.hidden { display: none !important; }
+
+.menu-btn { display: none; }
+@media (max-width: 900px) {
+  .side { transform: translateX(-100%); transition: transform .2s; z-index: 10; }
+  .side.open { transform: none; }
+  main { margin-left: 0; padding: 64px 20px 80px; }
+  .menu-btn { display: block; position: fixed; top: 12px; left: 12px; z-index: 11; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font: 14px var(--sans); }
+}
+</style>
+</head>
+<body>
+
+<button class="menu-btn" aria-controls="side" aria-expanded="false">☰ Menu</button>
+
+<aside class="side" id="side">
+  <div class="brand">Code Your Restaurant <span>API</span></div>
+  <div class="top-links"><a href="../Portal.action">Portal</a><a href="../Tutorial.action">Tutorial</a><a href="../Faq.action">FAQ</a></div>
+  <div class="search">
+    <input type="search" id="q" placeholder="Search classes &amp; members" aria-label="Search the API" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+  <nav id="nav" aria-label="API contents">
+    <h4>Start</h4>
+    <a href="#start">Quick start</a>
+    <a href="#Hooks">Hooks</a>
+    <a href="#Game">Game</a>
+    <a href="#constants">Food, Job, Accessory</a>
+    <h4>Your company</h4>
+    <a href="#Company">Company</a>
+    <a href="#Establishment">Establishment</a>
+    <a href="#Employee">Employee</a>
+    <a href="#HumanResources">HumanResources</a>
+    <a href="#Grocer">Grocer</a>
+    <a href="#FoodUnit">FoodUnit</a>
+    <a href="#Menu">Menu</a>
+    <a href="#MenuEntry">MenuEntry</a>
+    <h4>Monthly offers</h4>
+    <a href="#RealEstateProfiles">RealEstateProfiles</a>
+    <a href="#RealEstateProfile">RealEstateProfile</a>
+    <a href="#ApplicationProfiles">ApplicationProfiles</a>
+    <a href="#ApplicationProfile">ApplicationProfile</a>
+    <h4>Daily data</h4>
+    <a href="#DailyStatistics">DailyStatistics</a>
+    <a href="#FoodDelivery">FoodDelivery</a>
+    <a href="#Console">Console</a>
+    <h4>Helpers</h4>
+    <a href="#List">List</a>
+    <a href="#Set">Set</a>
+    <a href="#Iterator">Iterator</a>
+    <a href="#DataPair">DataPair</a>
+    <h4>Old style</h4>
+    <a href="#oldstyle">Old-style scripts</a>
+    <div class="none" id="none">Nothing found.</div>
+  </nav>
+</aside>
+
+<main>
+
+<!-- ============ START ============ -->
+<div class="hero" id="start">
+  <h1>Code Your Restaurant <span>API</span></h1>
+  <p>Your script runs a restaurant company. It exports one object with <a href="#Hooks">hooks</a>. The engine calls the hooks during the game.</p>
+</div>
+
+<pre><span class="c">/** @type {Hooks} */</span>
+<span class="k">export default</span> {
+    launch({ company }) {
+        company.menu.add(<span class="s">"Kebab"</span>, [Food.CHICKEN_MEAT, Food.BREAD], 3);
+    },
+    daily({ company }, stats) {
+        company.grocer.order(Food.CHICKEN_MEAT, 100);
+        company.grocer.order(Food.BREAD, 100);
+    },
+};</pre>
+
+<div class="grid">
+  <a href="#Hooks">Hooks<small>All 7 hooks and when they run.</small></a>
+  <a href="#Game">Game<small>The first parameter of every hook.</small></a>
+  <a href="#Company">Company<small>Cash, restaurants, menu, grocer.</small></a>
+  <a href="#constants">Constants<small><code>Food</code>, <code>Job</code>, <code>Accessory</code>.</small></a>
+</div>
+
+<h3>Good to know</h3>
+<ul class="lead">
+  <li>You never create objects yourself. The game gives you all objects. Example: the food you order with <code>company.grocer.order(...)</code> comes in the <code>foodDelivery</code> hook.</li>
+  <li>Lists work like read-only arrays: <code>company.establishments.length</code>, <code>company.establishments[0]</code>, <code>for (const est of company.establishments)</code>.</li>
+  <li>Containers (offers, applicants, menu, food delivery) work with <code>for...of</code>, <code>get(i)</code> and <code>size()</code>.</li>
+  <li>A script cannot <code>import</code> anything.</li>
+</ul>
+
+<!-- ============ HOOKS ============ -->
+<section id="Hooks">
+  <h2>Hooks <a class="anchor" href="#Hooks">#</a></h2>
+  <p class="lead">Write all hooks in one object and <code>export default</code> it. Every hook is optional. Every hook gets a <a href="#Game">Game</a> first. Take it apart to get what you need, e.g. <code>daily({ company }, stats)</code>. The line <code>/** @type {Hooks} */</code> above <code>export default</code> turns on autocomplete in the editor.</p>
+
+  <div class="m" id="Hooks.launch"><div class="m-head"><span class="sig">launch<span class="p">(game)</span></span><a class="anchor" href="#Hooks.launch">#</a></div>
+    <p>Once, at the start of the game. Set up your menu here.</p></div>
+  <div class="m" id="Hooks.realEstate"><div class="m-head"><span class="sig">realEstate<span class="p">(game, offers: <a href="#RealEstateProfiles">RealEstateProfiles</a>)</span></span><a class="anchor" href="#Hooks.realEstate">#</a></div>
+    <p>Start of each month. Rent or buy restaurants.</p></div>
+  <div class="m" id="Hooks.hiring"><div class="m-head"><span class="sig">hiring<span class="p">(game, applicants: <a href="#ApplicationProfiles">ApplicationProfiles</a>)</span></span><a class="anchor" href="#Hooks.hiring">#</a></div>
+    <p>Start of each month. Hire chefs, waiters and managers.</p></div>
+  <div class="m" id="Hooks.monthly"><div class="m-head"><span class="sig">monthly<span class="p">(game)</span></span><a class="anchor" href="#Hooks.monthly">#</a></div>
+    <p>Start of each month.</p></div>
+  <div class="m" id="Hooks.weekly"><div class="m-head"><span class="sig">weekly<span class="p">(game)</span></span><a class="anchor" href="#Hooks.weekly">#</a></div>
+    <p>Start of each week.</p></div>
+  <div class="m" id="Hooks.daily"><div class="m-head"><span class="sig">daily<span class="p">(game, stats: <a href="#DailyStatistics">DailyStatistics</a>)</span></span><a class="anchor" href="#Hooks.daily">#</a></div>
+    <p>Start of each day. <code>stats</code> holds the numbers of the day before.</p></div>
+  <div class="m" id="Hooks.foodDelivery"><div class="m-head"><span class="sig">foodDelivery<span class="p">(game, delivery: <a href="#FoodDelivery">FoodDelivery</a>)</span></span><a class="anchor" href="#Hooks.foodDelivery">#</a></div>
+    <p>Each day, after <code>daily</code>. Send the delivered food to your restaurants.</p></div>
+
+  <h3>Call order</h3>
+  <p class="lead">A higher number runs first. Example: on the first day of a month the order is <code>realEstate</code>, <code>hiring</code>, <code>monthly</code>, <code>daily</code>, <code>foodDelivery</code>.</p>
+  <table>
+    <tr><th>Once at start</th><th>Each month</th><th>Each week</th><th>Each day</th></tr>
+    <tr><td><code>launch</code> 300</td><td><code>realEstate</code> 290</td><td><code>weekly</code> 190</td><td><code>daily</code> 90</td></tr>
+    <tr><td></td><td><code>hiring</code> 280</td><td></td><td><code>foodDelivery</code> 80</td></tr>
+    <tr><td></td><td><code>monthly</code> 270</td><td></td><td></td></tr>
+  </table>
+</section>
+
+<!-- ============ GAME ============ -->
+<section id="Game">
+  <h2>Game <span class="tag entity">entity</span> <a class="anchor" href="#Game">#</a></h2>
+  <p class="lead">The first parameter of every hook. Take it apart: <code>daily({ company, console, month }, stats)</code>.</p>
+  <h3>Properties</h3>
+  <div class="m" id="Game.company"><div class="m-head"><span class="sig">company</span><span class="type"><a href="#Company">Company</a></span><span class="badge">read-only</span></div><p>Your company.</p></div>
+  <div class="m" id="Game.console"><div class="m-head"><span class="sig">console</span><span class="type"><a href="#Console">Console</a></span><span class="badge">read-only</span></div><p>Write to your debug log and draw your own graphs.</p></div>
+  <div class="m" id="Game.day"><div class="m-head"><span class="sig">day</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Days played so far, over all years. 1 on the first business day.</p></div>
+  <div class="m" id="Game.month"><div class="m-head"><span class="sig">month</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Months started so far, over all years. 1 in the first month. 0 during <code>launch</code>.</p></div>
+</section>
+
+<!-- ============ CONSTANTS ============ -->
+<section id="constants">
+  <h2>Food, Job, Accessory <a class="anchor" href="#constants">#</a></h2>
+  <p class="lead">Global constants. Write <code>Food.CHICKEN_MEAT</code>, not <code>"CHICKEN_MEAT"</code>. A typo like <code>Food.CHIKEN</code> throws an error, so you find it at once.</p>
+  <h3 id="Food">Food</h3>
+  <div class="chips"><code>SALAD</code><code>TOMATO</code><code>ONION</code><code>BREAD</code><code>LAMB_MEAT</code><code>CHICKEN_MEAT</code><code>BEEF_MEAT</code><code>CABBAGE</code><code>SPICES</code><code>GARLIC_SAUCE</code></div>
+  <h3 id="Job">Job</h3>
+  <div class="chips"><code>CHEF</code><code>WAITER</code><code>MANAGER</code></div>
+  <h3 id="Accessory">Accessory</h3>
+  <table>
+    <tr><th>Name</th><th>Price</th></tr>
+    <tr><td><code>COUNTER</code></td><td>$2,500 — every restaurant needs one</td></tr>
+    <tr><td><code>TABLE</code></td><td>$500</td></tr>
+    <tr><td><code>CHAIR</code></td><td>$100</td></tr>
+    <tr><td><code>VERTICAL_ROTISSERIE</code></td><td>$1,500</td></tr>
+    <tr><td><code>TOASTER</code></td><td>$700</td></tr>
+    <tr><td><code>OVEN</code></td><td>$5,000</td></tr>
+    <tr><td><code>COFFEE_MACHINE</code></td><td>$2,000</td></tr>
+    <tr><td><code>BEVERAGE_COOLER</code></td><td>$1,500</td></tr>
+    <tr><td><code>FRIDGE</code></td><td>$3,500</td></tr>
+  </table>
+</section>
+
+<!-- ============ COMPANY ============ -->
+<section id="Company">
+  <h2>Company <span class="tag entity">entity</span> <a class="anchor" href="#Company">#</a></h2>
+  <p class="lead">Your company. You get it as <code>game.company</code>.</p>
+  <h3>Properties</h3>
+  <div class="m" id="Company.cash"><div class="m-head"><span class="sig">cash</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Your cash. The game starts with 50,000. When you need more than you have, you go bankrupt.</p></div>
+  <div class="m" id="Company.establishments"><div class="m-head"><span class="sig">establishments</span><span class="type"><a href="#List">List</a>&lt;<a href="#Establishment">Establishment</a>&gt;</span><span class="badge">read-only</span></div><p>All your restaurants.</p></div>
+  <div class="m" id="Company.menu"><div class="m-head"><span class="sig">menu</span><span class="type"><a href="#Menu">Menu</a></span><span class="badge">read-only</span></div><p>Your menu. All your restaurants offer the same menu.</p></div>
+  <div class="m" id="Company.grocer"><div class="m-head"><span class="sig">grocer</span><span class="type"><a href="#Grocer">Grocer</a></span><span class="badge">read-only</span></div><p>Buy the fresh food you need every day.</p></div>
+  <div class="m" id="Company.humanResources"><div class="m-head"><span class="sig">humanResources</span><span class="type"><a href="#HumanResources">HumanResources</a></span><span class="badge">read-only</span></div><p>All your employees.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="Company.getEstablishments"><div class="m-head"><span class="sig">getEstablishments<span class="p">(city)</span></span><span class="ret">→ <a href="#List">List</a>&lt;<a href="#Establishment">Establishment</a>&gt;</span></div>
+    <p>Your restaurants in one city.</p>
+    <ul class="params"><li><code>city</code><span class="type">String</span>the city name</li></ul></div>
+</section>
+
+<!-- ============ ESTABLISHMENT ============ -->
+<section id="Establishment">
+  <h2>Establishment <span class="tag entity">entity</span> <a class="anchor" href="#Establishment">#</a></h2>
+  <p class="lead">One of your restaurants. After you rent it, buy at least a <code>COUNTER</code>. A full set of <a href="#Accessory">accessories</a> is better.</p>
+  <h3>Properties</h3>
+  <div class="m" id="Establishment.address"><div class="m-head"><span class="sig">address</span><span class="type">String</span><span class="badge">read-only</span></div><p>Name and place, e.g. <code>"Chippenham-1"</code>.</p></div>
+  <div class="m" id="Establishment.salePrice"><div class="m-head"><span class="sig">salePrice</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Price to buy it, in USD.</p></div>
+  <div class="m" id="Establishment.leaseCost"><div class="m-head"><span class="sig">leaseCost</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Rent per month, in USD.</p></div>
+  <div class="m" id="Establishment.locationQuality"><div class="m-head"><span class="sig">locationQuality</span><span class="type">Number</span><span class="badge">read-only</span></div><p>1 to 10. Higher is better.</p></div>
+  <div class="m" id="Establishment.locationSize"><div class="m-head"><span class="sig">locationSize</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Size in square meters, 25 to 250.</p></div>
+  <div class="m" id="Establishment.rented"><div class="m-head"><span class="sig">rented</span><span class="type">Boolean</span><span class="badge">read-only</span></div><p><code>true</code> if rented, <code>false</code> if bought.</p></div>
+  <div class="m" id="Establishment.interiorAccessories"><div class="m-head"><span class="sig">interiorAccessories</span><span class="type"><a href="#List">List</a>&lt;String&gt;</span><span class="badge">read-only</span></div><p>The <a href="#Accessory">accessories</a> in this restaurant.</p></div>
+  <div class="m" id="Establishment.storedFoodUnits"><div class="m-head"><span class="sig">storedFoodUnits</span><span class="type"><a href="#Set">Set</a>&lt;<a href="#FoodUnit">FoodUnit</a>&gt;</span><span class="badge">read-only</span></div><p>The food stored here. Rotten food goes away by itself.</p></div>
+  <div class="m" id="Establishment.employees"><div class="m-head"><span class="sig">employees</span><span class="type"><a href="#List">List</a>&lt;<a href="#Employee">Employee</a>&gt;</span><span class="badge">read-only</span></div><p>All employees who work here.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="Establishment.buy"><div class="m-head"><span class="sig">buy<span class="p">()</span></span></div><p>Buys this restaurant.</p></div>
+  <div class="m" id="Establishment.buyInteriorAccessories"><div class="m-head"><span class="sig">buyInteriorAccessories<span class="p">(...accessories)</span></span></div>
+    <p>Buys one or more <a href="#Accessory">accessories</a>.</p>
+    <ul class="params"><li><code>...accessories</code><span class="type">String</span>e.g. <code>Accessory.COUNTER</code></li></ul>
+    <pre>company.establishments[0].buyInteriorAccessories(Accessory.COUNTER, Accessory.TOASTER, Accessory.OVEN);</pre></div>
+  <div class="m" id="Establishment.buyInteriorAccessoriesNotExist"><div class="m-head"><span class="sig">buyInteriorAccessoriesNotExist<span class="p">(...accessories)</span></span></div>
+    <p>Like <code>buyInteriorAccessories</code>, but buys a kind only if the restaurant has none of that kind yet. Pass a name more than once to buy more than one.</p>
+    <ul class="params"><li><code>...accessories</code><span class="type">String</span>e.g. <code>Accessory.CHAIR</code></li></ul></div>
+  <div class="m" id="Establishment.sendFood"><div class="m-head"><span class="sig">sendFood<span class="p">(foodUnit)</span></span></div>
+    <p>Sends food from the <code>foodDelivery</code> hook to this restaurant.</p>
+    <ul class="params"><li><code>foodUnit</code><span class="type"><a href="#FoodUnit">FoodUnit</a></span>the food to send</li></ul></div>
+  <div class="m" id="Establishment.getEmployees"><div class="m-head"><span class="sig">getEmployees<span class="p">(job)</span></span><span class="ret">→ <a href="#List">List</a>&lt;<a href="#Employee">Employee</a>&gt;</span></div>
+    <p>The employees here with one job.</p>
+    <ul class="params"><li><code>job</code><span class="type">String</span><code>Job.CHEF</code>, <code>Job.WAITER</code> or <code>Job.MANAGER</code></li></ul></div>
+  <div class="m" id="Establishment.getTotalFoodUnits"><div class="m-head"><span class="sig">getTotalFoodUnits<span class="p">(food)</span></span><span class="ret">→ Number</span></div>
+    <p>How many units of one food are stored here.</p>
+    <ul class="params"><li><code>food</code><span class="type">String</span>e.g. <code>Food.BREAD</code></li></ul></div>
+  <div class="m" id="Establishment.vacate"><div class="m-head"><span class="sig">vacate<span class="p">()</span></span></div><p>Gives a rented restaurant back. Also lays off all employees here and sells all accessories.</p></div>
+  <div class="m" id="Establishment.sell"><div class="m-head"><span class="sig">sell<span class="p">()</span></span></div><p>Sells a restaurant you own. Also lays off all employees here and sells all accessories.</p></div>
+  <div class="m" id="Establishment.layOffAllEmployees"><div class="m-head"><span class="sig">layOffAllEmployees<span class="p">()</span></span></div><p>Lays off all employees here.</p></div>
+  <div class="m" id="Establishment.sellInteriorAccessories"><div class="m-head"><span class="sig">sellInteriorAccessories<span class="p">()</span></span></div><p>Sells all accessories here for 90% of what you paid.</p></div>
+</section>
+
+<!-- ============ EMPLOYEE ============ -->
+<section id="Employee">
+  <h2>Employee <span class="tag entity">entity</span> <a class="anchor" href="#Employee">#</a></h2>
+  <p class="lead">A member of your staff.</p>
+  <h3>Properties</h3>
+  <div class="m" id="Employee.name"><div class="m-head"><span class="sig">name</span><span class="type">String</span><span class="badge">read-only</span></div><p>"Surname, Forename".</p></div>
+  <div class="m" id="Employee.qualification"><div class="m-head"><span class="sig">qualification</span><span class="type">Number</span><span class="badge">read-only</span></div><p>1 to 10. Higher is better.</p></div>
+  <div class="m" id="Employee.jobPosition"><div class="m-head"><span class="sig">jobPosition</span><span class="type">String</span><span class="badge">read-only</span></div><p>A <a href="#Job">Job</a> name.</p></div>
+  <div class="m" id="Employee.salary"><div class="m-head"><span class="sig">salary</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Salary per month.</p></div>
+  <div class="m" id="Employee.establishment"><div class="m-head"><span class="sig">establishment</span><span class="type"><a href="#Establishment">Establishment</a></span><span class="badge rw">read-write</span></div><p>Where this person works. Set it to move the person to another restaurant.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="Employee.layOff"><div class="m-head"><span class="sig">layOff<span class="p">()</span></span></div><p>Lays off this person. Same as <code>company.humanResources.layOff(employee)</code>.</p></div>
+</section>
+
+<!-- ============ HUMAN RESOURCES ============ -->
+<section id="HumanResources">
+  <h2>HumanResources <span class="tag entity">entity</span> <a class="anchor" href="#HumanResources">#</a></h2>
+  <p class="lead">All employees of your company. You get it as <code>company.humanResources</code>. To hire, use the <a href="#Hooks.hiring">hiring</a> hook.</p>
+  <h3>Properties</h3>
+  <div class="m" id="HumanResources.employees"><div class="m-head"><span class="sig">employees</span><span class="type"><a href="#List">List</a>&lt;<a href="#Employee">Employee</a>&gt;</span><span class="badge">read-only</span></div><p>All your employees.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="HumanResources.getEmployees"><div class="m-head"><span class="sig">getEmployees<span class="p">(job)</span></span><span class="ret">→ <a href="#List">List</a>&lt;<a href="#Employee">Employee</a>&gt;</span></div>
+    <p>All your employees with one job.</p>
+    <ul class="params"><li><code>job</code><span class="type">String</span><code>Job.CHEF</code>, <code>Job.WAITER</code> or <code>Job.MANAGER</code></li></ul></div>
+  <div class="m" id="HumanResources.layOff"><div class="m-head"><span class="sig">layOff<span class="p">(employee)</span></span></div>
+    <p>Lays off one person.</p>
+    <ul class="params"><li><code>employee</code><span class="type"><a href="#Employee">Employee</a></span></li></ul></div>
+  <div class="m" id="HumanResources.layOffAll"><div class="m-head"><span class="sig">layOffAll<span class="p">(establishment)</span></span></div>
+    <p>Lays off everybody in one restaurant.</p>
+    <ul class="params"><li><code>establishment</code><span class="type"><a href="#Establishment">Establishment</a></span></li></ul></div>
+</section>
+
+<!-- ============ GROCER ============ -->
+<section id="Grocer">
+  <h2>Grocer <span class="tag entity">entity</span> <a class="anchor" href="#Grocer">#</a></h2>
+  <p class="lead">Order food here. You get it as <code>company.grocer</code>. Ordered food arrives in the <a href="#Hooks.foodDelivery">foodDelivery</a> hook.</p>
+  <h3>Methods</h3>
+  <div class="m" id="Grocer.order"><div class="m-head"><span class="sig">order<span class="p">(food, units)</span></span></div>
+    <p>Orders one package of food for today.</p>
+    <ul class="params"><li><code>food</code><span class="type">String</span>e.g. <code>Food.BREAD</code></li><li><code>units</code><span class="type">Number</span>how many units</li></ul></div>
+  <div class="m" id="Grocer.bulkOrder"><div class="m-head"><span class="sig">bulkOrder<span class="p">(food, units, days)</span></span></div>
+    <p>Orders one package each day, for the next days.</p>
+    <ul class="params"><li><code>food</code><span class="type">String</span>e.g. <code>Food.BREAD</code></li><li><code>units</code><span class="type">Number</span>units per day</li><li><code>days</code><span class="type">Number</span>for how many days</li></ul></div>
+  <div class="m" id="Grocer.getPrice"><div class="m-head"><span class="sig">getPrice<span class="p">(food, units)</span></span><span class="ret">→ Number</span></div>
+    <p>Today's price for this many units. The more you buy, the cheaper each unit.</p>
+    <ul class="params"><li><code>food</code><span class="type">String</span>e.g. <code>Food.BREAD</code></li><li><code>units</code><span class="type">Number</span>how many units</li></ul></div>
+</section>
+
+<!-- ============ FOOD UNIT ============ -->
+<section id="FoodUnit">
+  <h2>FoodUnit <span class="tag entity">entity</span> <a class="anchor" href="#FoodUnit">#</a></h2>
+  <p class="lead">A package of one food. You get it in the <a href="#Hooks.foodDelivery">foodDelivery</a> hook, and it is stored in your restaurants.</p>
+  <h3>Properties</h3>
+  <div class="m" id="FoodUnit.units"><div class="m-head"><span class="sig">units</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Units left in this package.</p></div>
+  <div class="m" id="FoodUnit.food"><div class="m-head"><span class="sig">food</span><span class="type">String</span><span class="badge">read-only</span></div><p>A <a href="#Food">Food</a> name.</p></div>
+  <div class="m" id="FoodUnit.pullDate"><div class="m-head"><span class="sig">pullDate</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Days until the food is rotten. Starts at 10.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="FoodUnit.split"><div class="m-head"><span class="sig">split<span class="p">(units)</span></span><span class="ret">→ <a href="#FoodUnit">FoodUnit</a> | null</span></div>
+    <p>Takes units out of this package into a new package. Gives <code>null</code> if this package has fewer units.</p>
+    <ul class="params"><li><code>units</code><span class="type">Number</span>units for the new package</li></ul></div>
+  <div class="m" id="FoodUnit.distributeEqually"><div class="m-head"><span class="sig">distributeEqually<span class="p">()</span></span></div><p>Splits the package into equal parts and sends one part to each of your restaurants. This package has 0 units after.</p></div>
+</section>
+
+<!-- ============ MENU ============ -->
+<section id="Menu">
+  <h2>Menu <span class="tag container">container</span> <a class="anchor" href="#Menu">#</a></h2>
+  <p class="lead">The meals of all your restaurants. You get it as <code>company.menu</code>. You need at least one <a href="#MenuEntry">MenuEntry</a>. Guests like to choose, so offer more than one. Loop with <code>for (const meal of company.menu)</code>.</p>
+  <h3>Methods</h3>
+  <div class="m" id="Menu.add"><div class="m-head"><span class="sig">add<span class="p">(name, ingredients, price)</span></span></div>
+    <p>Adds a meal. Max 300 meals.</p>
+    <ul class="params"><li><code>name</code><span class="type">String</span>name of the meal</li><li><code>ingredients</code><span class="type">Array&lt;String&gt;</span><a href="#Food">Food</a> names</li><li><code>price</code><span class="type">Number</span>the price</li></ul>
+    <pre>company.menu.add(<span class="s">"Kebab"</span>, [Food.CHICKEN_MEAT, Food.BREAD, Food.SALAD], 4);</pre></div>
+  <div class="m" id="Menu.remove"><div class="m-head"><span class="sig">remove<span class="p">(name)</span></span></div>
+    <p>Removes a meal.</p>
+    <ul class="params"><li><code>name</code><span class="type">String</span>name of the meal</li></ul></div>
+  <div class="m" id="Menu.get"><div class="m-head"><span class="sig">get<span class="p">(index)</span></span><span class="ret">→ <a href="#MenuEntry">MenuEntry</a></span></div><p>The meal at this position.</p></div>
+  <div class="m" id="Menu.size"><div class="m-head"><span class="sig">size<span class="p">()</span></span><span class="ret">→ Number</span></div><p>Number of meals.</p></div>
+  <div class="m" id="Menu.each"><div class="m-head"><span class="sig">each<span class="p">(fn)</span></span></div><p>Calls <code>fn(meal)</code> for each meal.</p></div>
+  <div class="m" id="Menu.iterator"><div class="m-head"><span class="sig">iterator<span class="p">()</span></span><span class="ret">→ <a href="#Iterator">Iterator</a></span></div><p>A Java-style iterator over the meals.</p></div>
+</section>
+
+<!-- ============ MENU ENTRY ============ -->
+<section id="MenuEntry">
+  <h2>MenuEntry <span class="tag data">data</span> <a class="anchor" href="#MenuEntry">#</a></h2>
+  <p class="lead">One meal on your menu. Create it with <a href="#Menu.add">menu.add</a>. More ingredients let you ask a higher price. Make it taste good: nobody likes bad food.</p>
+  <h3>Properties</h3>
+  <div class="m" id="MenuEntry.name"><div class="m-head"><span class="sig">name</span><span class="type">String</span><span class="badge">read-only</span></div><p>Name on the menu.</p></div>
+  <div class="m" id="MenuEntry.ingredients"><div class="m-head"><span class="sig">ingredients</span><span class="type"><a href="#List">List</a>&lt;String&gt;</span><span class="badge">read-only</span></div><p>The <a href="#Food">Food</a> names in this meal.</p></div>
+  <div class="m" id="MenuEntry.price"><div class="m-head"><span class="sig">price</span><span class="type">Number</span><span class="badge rw">read-write</span></div><p>The price of this meal. Set it to change the price.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="MenuEntry.addIngredient"><div class="m-head"><span class="sig">addIngredient<span class="p">(food)</span></span></div>
+    <p>Adds an ingredient.</p>
+    <ul class="params"><li><code>food</code><span class="type">String</span>e.g. <code>Food.ONION</code></li></ul></div>
+  <div class="m" id="MenuEntry.removeIngredient"><div class="m-head"><span class="sig">removeIngredient<span class="p">(food)</span></span></div>
+    <p>Removes all ingredients of this food.</p>
+    <ul class="params"><li><code>food</code><span class="type">String</span>e.g. <code>Food.ONION</code></li></ul></div>
+</section>
+
+<!-- ============ REAL ESTATE PROFILES ============ -->
+<section id="RealEstateProfiles">
+  <h2>RealEstateProfiles <span class="tag container">container</span> <a class="anchor" href="#RealEstateProfiles">#</a></h2>
+  <p class="lead">This month's restaurant offers. The second parameter of <a href="#Hooks.realEstate">realEstate(game, offers)</a>. Loop with <code>for (const offer of offers)</code>. Sort first, then take <code>lowest</code> or <code>highest</code>.</p>
+  <p class="lead">With many players there is more than one city. Each city has only so many guests: more restaurants in a city means more competition. Look at <code>citiesToRestaurants</code>.</p>
+  <h3>Properties</h3>
+  <div class="m" id="RealEstateProfiles.citiesToRestaurants"><div class="m-head"><span class="sig">citiesToRestaurants</span><span class="type"><a href="#List">List</a>&lt;<a href="#DataPair">DataPair</a>&gt;</span><span class="badge">read-only</span></div><p>One entry per city: <code>name</code> is the city, <code>value</code> is the number of restaurants there.</p></div>
+  <div class="m" id="RealEstateProfiles.lowest"><div class="m-head"><span class="sig">lowest</span><span class="type"><a href="#RealEstateProfile">RealEstateProfile</a></span><span class="badge">read-only</span></div><p>The lowest offer after a <code>sortBy…</code> call.</p></div>
+  <div class="m" id="RealEstateProfiles.highest"><div class="m-head"><span class="sig">highest</span><span class="type"><a href="#RealEstateProfile">RealEstateProfile</a></span><span class="badge">read-only</span></div><p>The highest offer after a <code>sortBy…</code> call.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="RealEstateProfiles.sortByLeaseCost"><div class="m-head"><span class="sig">sortByLeaseCost<span class="p">()</span></span><span class="ret">→ this</span></div><p>Sorts by rent, low to high.</p></div>
+  <div class="m" id="RealEstateProfiles.sortBySalePrice"><div class="m-head"><span class="sig">sortBySalePrice<span class="p">()</span></span><span class="ret">→ this</span></div><p>Sorts by sale price, low to high.</p></div>
+  <div class="m" id="RealEstateProfiles.sortByLocationQuality"><div class="m-head"><span class="sig">sortByLocationQuality<span class="p">()</span></span><span class="ret">→ this</span></div><p>Sorts by quality, low to high.</p></div>
+  <div class="m" id="RealEstateProfiles.sortByLocationSize"><div class="m-head"><span class="sig">sortByLocationSize<span class="p">()</span></span><span class="ret">→ this</span></div><p>Sorts by size, low to high.</p></div>
+  <div class="m" id="RealEstateProfiles.get"><div class="m-head"><span class="sig">get<span class="p">(index)</span></span><span class="ret">→ <a href="#RealEstateProfile">RealEstateProfile</a></span></div><p>The offer at this position.</p></div>
+  <div class="m" id="RealEstateProfiles.size"><div class="m-head"><span class="sig">size<span class="p">()</span></span><span class="ret">→ Number</span></div><p>Number of offers.</p></div>
+  <div class="m" id="RealEstateProfiles.each"><div class="m-head"><span class="sig">each<span class="p">(fn)</span></span></div><p>Calls <code>fn(offer)</code> for each offer.</p></div>
+  <div class="m" id="RealEstateProfiles.iterator"><div class="m-head"><span class="sig">iterator<span class="p">()</span></span><span class="ret">→ <a href="#Iterator">Iterator</a></span></div><p>A Java-style iterator over the offers.</p></div>
+  <pre><span class="c">// rent the largest place, if we have no restaurant yet</span>
+realEstate({ company }, offers) {
+    <span class="k">if</span> (company.establishments.length === 0) {
+        offers.sortByLocationSize().highest.tryLease(0);
+    }
+},</pre>
+</section>
+
+<!-- ============ REAL ESTATE PROFILE ============ -->
+<section id="RealEstateProfile">
+  <h2>RealEstateProfile <span class="tag entity">entity</span> <a class="anchor" href="#RealEstateProfile">#</a></h2>
+  <p class="lead">One restaurant offer. A good place has a high <code>locationQuality * locationSize / leaseCost</code>. If more players want the same place, the highest bribe wins. A bought place counts toward your final total assets.</p>
+  <h3>Properties</h3>
+  <div class="m" id="RealEstateProfile.city"><div class="m-head"><span class="sig">city</span><span class="type">String</span><span class="badge">read-only</span></div><p>The city of this place.</p></div>
+  <div class="m" id="RealEstateProfile.salePrice"><div class="m-head"><span class="sig">salePrice</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Price to buy it, in USD.</p></div>
+  <div class="m" id="RealEstateProfile.leaseCost"><div class="m-head"><span class="sig">leaseCost</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Rent per month, in USD.</p></div>
+  <div class="m" id="RealEstateProfile.locationQuality"><div class="m-head"><span class="sig">locationQuality</span><span class="type">Number</span><span class="badge">read-only</span></div><p>1 to 10. Higher is better.</p></div>
+  <div class="m" id="RealEstateProfile.locationSize"><div class="m-head"><span class="sig">locationSize</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Size in square meters, 25 to 250.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="RealEstateProfile.tryLease"><div class="m-head"><span class="sig">tryLease<span class="p">(bribe)</span></span></div>
+    <p>Tries to rent this place. Another player may get it.</p>
+    <ul class="params"><li><code>bribe</code><span class="type">Number</span>extra money to win against other players</li></ul></div>
+  <div class="m" id="RealEstateProfile.tryAcquisition"><div class="m-head"><span class="sig">tryAcquisition<span class="p">(bribe)</span></span></div>
+    <p>Tries to buy this place. Another player may get it.</p>
+    <ul class="params"><li><code>bribe</code><span class="type">Number</span>extra money to win against other players</li></ul></div>
+</section>
+
+<!-- ============ APPLICATION PROFILES ============ -->
+<section id="ApplicationProfiles">
+  <h2>ApplicationProfiles <span class="tag container">container</span> <a class="anchor" href="#ApplicationProfiles">#</a></h2>
+  <p class="lead">This month's job applicants. The second parameter of <a href="#Hooks.hiring">hiring(game, applicants)</a>. Loop with <code>for (const applicant of applicants)</code>. Filter with <code>subList</code>, sort, then take <code>lowest</code> or <code>highest</code>.</p>
+  <h3>Properties</h3>
+  <div class="m" id="ApplicationProfiles.lowest"><div class="m-head"><span class="sig">lowest</span><span class="type"><a href="#ApplicationProfile">ApplicationProfile</a></span><span class="badge">read-only</span></div><p>The lowest applicant after a <code>sortBy…</code> call.</p></div>
+  <div class="m" id="ApplicationProfiles.highest"><div class="m-head"><span class="sig">highest</span><span class="type"><a href="#ApplicationProfile">ApplicationProfile</a></span><span class="badge">read-only</span></div><p>The highest applicant after a <code>sortBy…</code> call.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="ApplicationProfiles.subList"><div class="m-head"><span class="sig">subList<span class="p">(job)</span></span><span class="ret">→ <a href="#ApplicationProfiles">ApplicationProfiles</a></span></div>
+    <p>A new list with only the applicants for one job.</p>
+    <ul class="params"><li><code>job</code><span class="type">String</span><code>Job.CHEF</code>, <code>Job.WAITER</code> or <code>Job.MANAGER</code></li></ul></div>
+  <div class="m" id="ApplicationProfiles.sortByQualification"><div class="m-head"><span class="sig">sortByQualification<span class="p">()</span></span><span class="ret">→ this</span></div><p>Sorts by qualification, low to high.</p></div>
+  <div class="m" id="ApplicationProfiles.sortBySalary"><div class="m-head"><span class="sig">sortBySalary<span class="p">()</span></span><span class="ret">→ this</span></div><p>Sorts by desired salary, low to high.</p></div>
+  <div class="m" id="ApplicationProfiles.get"><div class="m-head"><span class="sig">get<span class="p">(index)</span></span><span class="ret">→ <a href="#ApplicationProfile">ApplicationProfile</a></span></div><p>The applicant at this position.</p></div>
+  <div class="m" id="ApplicationProfiles.size"><div class="m-head"><span class="sig">size<span class="p">()</span></span><span class="ret">→ Number</span></div><p>Number of applicants.</p></div>
+  <div class="m" id="ApplicationProfiles.each"><div class="m-head"><span class="sig">each<span class="p">(fn)</span></span></div><p>Calls <code>fn(applicant)</code> for each applicant.</p></div>
+  <div class="m" id="ApplicationProfiles.iterator"><div class="m-head"><span class="sig">iterator<span class="p">()</span></span><span class="ret">→ <a href="#Iterator">Iterator</a></span></div><p>A Java-style iterator over the applicants.</p></div>
+  <pre><span class="c">// hire the best chef for our first restaurant</span>
+hiring({ company }, applicants) {
+    <span class="k">if</span> (company.humanResources.getEmployees(Job.CHEF).length === 0) {
+        applicants.subList(Job.CHEF).sortByQualification().highest
+            .offer(company.establishments[0]);
+    }
+},</pre>
+</section>
+
+<!-- ============ APPLICATION PROFILE ============ -->
+<section id="ApplicationProfile">
+  <h2>ApplicationProfile <span class="tag entity">entity</span> <a class="anchor" href="#ApplicationProfile">#</a></h2>
+  <p class="lead">One job applicant. A good applicant has a high <code>qualification / desiredSalary</code>. Hire at least one chef and one waiter. If more players make an offer, the applicant takes the highest salary.</p>
+  <h3>Properties</h3>
+  <div class="m" id="ApplicationProfile.name"><div class="m-head"><span class="sig">name</span><span class="type">String</span><span class="badge">read-only</span></div><p>Name of the applicant.</p></div>
+  <div class="m" id="ApplicationProfile.qualification"><div class="m-head"><span class="sig">qualification</span><span class="type">Number</span><span class="badge">read-only</span></div><p>1 to 10. Higher is better.</p></div>
+  <div class="m" id="ApplicationProfile.jobPosition"><div class="m-head"><span class="sig">jobPosition</span><span class="type">String</span><span class="badge">read-only</span></div><p>A <a href="#Job">Job</a> name.</p></div>
+  <div class="m" id="ApplicationProfile.desiredSalary"><div class="m-head"><span class="sig">desiredSalary</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Salary per month the applicant wants.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="ApplicationProfile.offer"><div class="m-head"><span class="sig">offer<span class="p">(establishment, salary?)</span></span></div>
+    <p>Offers the job in one restaurant.</p>
+    <ul class="params"><li><code>establishment</code><span class="type"><a href="#Establishment">Establishment</a></span>where the person will work</li><li><code>salary</code><span class="type">Number</span>optional. Salary per month. Default: <code>desiredSalary</code>.</li></ul></div>
+</section>
+
+<!-- ============ DAILY STATISTICS ============ -->
+<section id="DailyStatistics">
+  <h2>DailyStatistics <span class="tag data">data</span> <a class="anchor" href="#DailyStatistics">#</a></h2>
+  <p class="lead">The numbers of the day before. The second parameter of <a href="#Hooks.daily">daily(game, stats)</a>.</p>
+  <h3>Properties</h3>
+  <div class="m" id="DailyStatistics.guests"><div class="m-head"><span class="sig">guests</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Guests in all of <b>your</b> restaurants.</p></div>
+  <div class="m" id="DailyStatistics.guestsTotal"><div class="m-head"><span class="sig">guestsTotal</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Guests in all cities, for all players.</p></div>
+  <div class="m" id="DailyStatistics.guestsLeft"><div class="m-head"><span class="sig">guestsLeft</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Guests who left without an order.</p></div>
+  <div class="m" id="DailyStatistics.guestsOutOfIng"><div class="m-head"><span class="sig">guestsOutOfIng</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Guests who got nothing because you had no ingredients.</p></div>
+  <div class="m" id="DailyStatistics.servedUnits"><div class="m-head"><span class="sig">servedUnits</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Meals served.</p></div>
+  <div class="m" id="DailyStatistics.rottenUnits"><div class="m-head"><span class="sig">rottenUnits</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Food units that went rotten.</p></div>
+  <div class="m" id="DailyStatistics.missingIngredients"><div class="m-head"><span class="sig">missingIngredients</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Ingredients that were missing.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="DailyStatistics.getGuestsPerEstablishment"><div class="m-head"><span class="sig">getGuestsPerEstablishment<span class="p">(address)</span></span><span class="ret">→ Number</span></div><p>Guests in one restaurant, e.g. <code>"Chippenham-1"</code>.</p></div>
+  <div class="m" id="DailyStatistics.getGuestsLeftPerEstablishment"><div class="m-head"><span class="sig">getGuestsLeftPerEstablishment<span class="p">(address)</span></span><span class="ret">→ Number</span></div><p>Guests who left without an order, in one restaurant.</p></div>
+  <div class="m" id="DailyStatistics.getGuestsOutOfIngPerEstablishment"><div class="m-head"><span class="sig">getGuestsOutOfIngPerEstablishment<span class="p">(address)</span></span><span class="ret">→ Number</span></div><p>Guests who got nothing because of missing ingredients, in one restaurant.</p></div>
+  <div class="m" id="DailyStatistics.getGuestsTotalPerCity"><div class="m-head"><span class="sig">getGuestsTotalPerCity<span class="p">(city)</span></span><span class="ret">→ Number</span></div><p>Guests in one city, for <b>all players</b>, e.g. <code>"Chippenham"</code>.</p></div>
+  <div class="m" id="DailyStatistics.getServedUnitsPerEstablishment"><div class="m-head"><span class="sig">getServedUnitsPerEstablishment<span class="p">(address)</span></span><span class="ret">→ Number</span></div><p>Meals served in one restaurant.</p></div>
+  <div class="m" id="DailyStatistics.getServedUnitsPerMenu"><div class="m-head"><span class="sig">getServedUnitsPerMenu<span class="p">(name)</span></span><span class="ret">→ Number</span></div><p>How often one meal was served, e.g. <code>"Kebab"</code>.</p></div>
+  <div class="m" id="DailyStatistics.getRottenUnitsPerFood"><div class="m-head"><span class="sig">getRottenUnitsPerFood<span class="p">(food)</span></span><span class="ret">→ Number</span></div><p>Rotten units of one food, e.g. <code>Food.CHICKEN_MEAT</code>.</p></div>
+  <div class="m" id="DailyStatistics.getMissingIngredientsPerFood"><div class="m-head"><span class="sig">getMissingIngredientsPerFood<span class="p">(food)</span></span><span class="ret">→ Number</span></div><p>Missing units of one food.</p></div>
+  <div class="m" id="DailyStatistics.getMissingIngredientsPerEstablishment"><div class="m-head"><span class="sig">getMissingIngredientsPerEstablishment<span class="p">(establishment)</span></span><span class="ret">→ { get(food) }</span></div>
+    <p>Missing units per food in one restaurant. Call <code>get(food)</code> on the result.</p>
+    <ul class="params"><li><code>establishment</code><span class="type"><a href="#Establishment">Establishment</a> | String</span>the restaurant, or its address</li></ul>
+    <pre><span class="k">for</span> (<span class="k">const</span> est <span class="k">of</span> company.establishments) {
+    <span class="k">const</span> missing = stats.getMissingIngredientsPerEstablishment(est);
+    console.log(<span class="s">`Missing bread in ${est.address}: ${missing.get(Food.BREAD)}`</span>);
+}</pre></div>
+</section>
+
+<!-- ============ FOOD DELIVERY ============ -->
+<section id="FoodDelivery">
+  <h2>FoodDelivery <span class="tag container">container</span> <a class="anchor" href="#FoodDelivery">#</a></h2>
+  <p class="lead">Today's food: one <a href="#FoodUnit">FoodUnit</a> per order. The second parameter of <a href="#Hooks.foodDelivery">foodDelivery(game, delivery)</a>. Send each unit to a restaurant, or it is lost.</p>
+  <h3>Methods</h3>
+  <div class="m" id="FoodDelivery.get"><div class="m-head"><span class="sig">get<span class="p">(index)</span></span><span class="ret">→ <a href="#FoodUnit">FoodUnit</a></span></div><p>The package at this position.</p></div>
+  <div class="m" id="FoodDelivery.size"><div class="m-head"><span class="sig">size<span class="p">()</span></span><span class="ret">→ Number</span></div><p>Number of packages.</p></div>
+  <div class="m" id="FoodDelivery.each"><div class="m-head"><span class="sig">each<span class="p">(fn)</span></span></div><p>Calls <code>fn(foodUnit)</code> for each package.</p></div>
+  <div class="m" id="FoodDelivery.iterator"><div class="m-head"><span class="sig">iterator<span class="p">()</span></span><span class="ret">→ <a href="#Iterator">Iterator</a></span></div><p>A Java-style iterator over the packages.</p></div>
+  <pre>foodDelivery(game, delivery) {
+    <span class="k">for</span> (<span class="k">const</span> unit <span class="k">of</span> delivery) {
+        unit.distributeEqually();
+    }
+},</pre>
+</section>
+
+<!-- ============ CONSOLE ============ -->
+<section id="Console">
+  <h2>Console <span class="tag helper">helper</span> <a class="anchor" href="#Console">#</a></h2>
+  <p class="lead">Your debug log and your own graphs. You get it as <code>game.console</code> or the global <code>console</code>. The game runs in the background: read the log in the game run details.</p>
+  <h3>Methods</h3>
+  <div class="m" id="Console.log"><div class="m-head"><span class="sig">log<span class="p">(message)</span></span></div>
+    <p>Adds a line to the log. The log keeps about 12,000 characters. After that it shows <code>[...]</code>.</p></div>
+  <div class="m" id="Console.stat"><div class="m-head"><span class="sig">stat<span class="p">(name, value)</span></span></div>
+    <p>Sets today's value of your own graph. The first 5 names get a graph. More names are ignored. If you call it more than once a day, the last value wins.</p>
+    <ul class="params"><li><code>name</code><span class="type">String</span>graph name, e.g. <code>"Served"</code></li><li><code>value</code><span class="type">Number</span>today's value</li></ul>
+    <pre>console.stat(<span class="s">"Cash"</span>, company.cash);</pre></div>
+  <div class="m" id="Console.setDayStatistic"><div class="m-head"><span class="sig">setDayStatistic<span class="p">(type, value)</span></span></div>
+    <p>Older way to set today's graph value, by number. Do not mix with <code>stat</code>: both use the same 5 graphs.</p>
+    <ul class="params"><li><code>type</code><span class="type">Number</span>0 to 4</li><li><code>value</code><span class="type">Number</span>today's value</li></ul></div>
+  <div class="m" id="Console.setDayStatisticDescription"><div class="m-head"><span class="sig">setDayStatisticDescription<span class="p">(type, description)</span></span></div>
+    <p>Gives graph <code>type</code> a name. Call it once per game.</p>
+    <ul class="params"><li><code>type</code><span class="type">Number</span>0 to 4</li><li><code>description</code><span class="type">String</span>graph name</li></ul></div>
+</section>
+
+<!-- ============ LIST ============ -->
+<section id="List">
+  <h2>List <span class="tag helper">helper</span> <a class="anchor" href="#List">#</a></h2>
+  <p class="lead">A read-only list. It works like a read-only array: <code>list.length</code>, <code>list[0]</code>, <code>for...of</code>, <code>const [first] = list</code>.</p>
+  <h3>Properties</h3>
+  <div class="m" id="List.length"><div class="m-head"><span class="sig">length</span><span class="type">Number</span><span class="badge">read-only</span></div><p>Number of elements.</p></div>
+  <div class="m" id="List.empty"><div class="m-head"><span class="sig">empty</span><span class="type">Boolean</span><span class="badge">read-only</span></div><p><code>true</code> if the list has no elements.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="List.get"><div class="m-head"><span class="sig">get<span class="p">(index)</span></span><span class="ret">→ element</span></div><p>The element at this position. Same as <code>list[index]</code>.</p></div>
+  <div class="m" id="List.size"><div class="m-head"><span class="sig">size<span class="p">()</span></span><span class="ret">→ Number</span></div><p>Number of elements. Same as <code>list.length</code>.</p></div>
+  <div class="m" id="List.each"><div class="m-head"><span class="sig">each<span class="p">(fn)</span></span></div><p>Calls <code>fn(element)</code> for each element.</p></div>
+  <div class="m" id="List.iterator"><div class="m-head"><span class="sig">iterator<span class="p">()</span></span><span class="ret">→ <a href="#Iterator">Iterator</a></span></div><p>A Java-style iterator.</p></div>
+</section>
+
+<!-- ============ SET ============ -->
+<section id="Set">
+  <h2>Set <span class="tag helper">helper</span> <a class="anchor" href="#Set">#</a></h2>
+  <p class="lead">A read-only set without order. Only <a href="#Establishment.storedFoodUnits">storedFoodUnits</a> gives you one.</p>
+  <h3>Properties</h3>
+  <div class="m" id="Set.empty"><div class="m-head"><span class="sig">empty</span><span class="type">Boolean</span><span class="badge">read-only</span></div><p><code>true</code> if the set has no elements.</p></div>
+  <h3>Methods</h3>
+  <div class="m" id="Set.size"><div class="m-head"><span class="sig">size<span class="p">()</span></span><span class="ret">→ Number</span></div><p>Number of elements.</p></div>
+  <div class="m" id="Set.each"><div class="m-head"><span class="sig">each<span class="p">(fn)</span></span></div><p>Calls <code>fn(element)</code> for each element.</p></div>
+  <div class="m" id="Set.iterator"><div class="m-head"><span class="sig">iterator<span class="p">()</span></span><span class="ret">→ <a href="#Iterator">Iterator</a></span></div><p>A Java-style iterator.</p></div>
+</section>
+
+<!-- ============ ITERATOR ============ -->
+<section id="Iterator">
+  <h2>Iterator <span class="tag helper">helper</span> <a class="anchor" href="#Iterator">#</a></h2>
+  <p class="lead">Java-style loop. You rarely need it: <code>for...of</code> is easier.</p>
+  <h3>Methods</h3>
+  <div class="m" id="Iterator.hasNext"><div class="m-head"><span class="sig">hasNext<span class="p">()</span></span><span class="ret">→ Boolean</span></div><p><code>true</code> if there is one more element.</p></div>
+  <div class="m" id="Iterator.next"><div class="m-head"><span class="sig">next<span class="p">()</span></span><span class="ret">→ element</span></div><p>The next element. Call it only when <code>hasNext()</code> is <code>true</code>.</p></div>
+  <pre><span class="k">const</span> it = list.iterator();
+<span class="k">while</span> (it.hasNext()) {
+    console.log(it.next());
+}</pre>
+</section>
+
+<!-- ============ DATA PAIR ============ -->
+<section id="DataPair">
+  <h2>DataPair <span class="tag data">data</span> <a class="anchor" href="#DataPair">#</a></h2>
+  <p class="lead">A name and a number. Used in <a href="#RealEstateProfiles.citiesToRestaurants">citiesToRestaurants</a>.</p>
+  <h3>Properties</h3>
+  <div class="m" id="DataPair.name"><div class="m-head"><span class="sig">name</span><span class="type">String</span><span class="badge">read-only</span></div><p>The name, e.g. a city.</p></div>
+  <div class="m" id="DataPair.value"><div class="m-head"><span class="sig">value</span><span class="type">Number</span><span class="badge">read-only</span></div><p>The number, e.g. restaurants in that city.</p></div>
+</section>
+
+<!-- ============ OLD STYLE ============ -->
+<section id="oldstyle">
+  <h2>Old-style scripts <span class="tag helper">legacy</span> <a class="anchor" href="#oldstyle">#</a></h2>
+  <p class="lead">Old scripts have no <code>export default</code>. They still work. They get the global variables <code>company</code> and <code>console</code> and set callback functions on them. The constants <code>Food</code>, <code>Job</code> and <code>Accessory</code> do not exist there: use strings like <code>"BREAD"</code>.</p>
+  <div class="note"><b>New scripts:</b> use the <a href="#Hooks">hooks</a>. The engine uses the new style only if a line starts with <code>export default</code>.</div>
+  <table>
+    <tr><th>Old callback</th><th>New hook</th></tr>
+    <tr><td><code>company.launch = function() {}</code></td><td><a href="#Hooks.launch">launch</a></td></tr>
+    <tr><td><code>company.realEstateAgent = function(offers) {}</code></td><td><a href="#Hooks.realEstate">realEstate</a></td></tr>
+    <tr><td><code>company.humanResources.hiringProcess = function(applicants) {}</code></td><td><a href="#Hooks.hiring">hiring</a></td></tr>
+    <tr><td><code>company.doMonthly = function() {}</code></td><td><a href="#Hooks.monthly">monthly</a></td></tr>
+    <tr><td><code>company.doWeekly = function() {}</code></td><td><a href="#Hooks.weekly">weekly</a></td></tr>
+    <tr><td><code>company.doDaily = function(stats) {}</code></td><td><a href="#Hooks.daily">daily</a></td></tr>
+    <tr><td><code>company.foodDelivery = function(delivery) {}</code></td><td><a href="#Hooks.foodDelivery">foodDelivery</a></td></tr>
+  </table>
+</section>
+
+</main>
+
+<script>
+// Search: filter the nav by class name and member name; Enter jumps to the first hit.
+(() => {
+  const q = document.getElementById('q');
+  const nav = document.getElementById('nav');
+  const none = document.getElementById('none');
+  const classLinks = [...nav.querySelectorAll('a')];
+  const heads = [...nav.querySelectorAll('h4')];
+  // one extra nav link per member, shown only while searching
+  const memberLinks = [...document.querySelectorAll('.m[id]')].map(m => {
+    const a = document.createElement('a');
+    a.href = '#' + m.id; a.textContent = m.id; a.className = 'sub hidden';
+    nav.insertBefore(a, none);
+    return a;
+  });
+
+  q.addEventListener('input', () => {
+    const term = q.value.trim().toLowerCase();
+    let hits = 0;
+    for (const a of classLinks) { const ok = a.textContent.toLowerCase().includes(term); a.classList.toggle('hidden', !ok); hits += ok; }
+    for (const a of memberLinks) { const ok = term.length > 1 && a.textContent.toLowerCase().includes(term); a.classList.toggle('hidden', !ok); hits += ok; }
+    heads.forEach(h => h.classList.toggle('hidden', !!term));
+    none.style.display = hits ? 'none' : 'block';
+  });
+  q.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { const first = nav.querySelector('a:not(.hidden)'); if (first) location.hash = first.hash; }
+    if (e.key === 'Escape') { q.value = ''; q.dispatchEvent(new Event('input')); q.blur(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+  });
+
+  // mobile menu
+  const side = document.getElementById('side');
+  const btn = document.querySelector('.menu-btn');
+  btn.addEventListener('click', () => btn.setAttribute('aria-expanded', side.classList.toggle('open')));
+  nav.addEventListener('click', e => { if (e.target.tagName === 'A') { side.classList.remove('open'); btn.setAttribute('aria-expanded', false); } });
+
+  // highlight the section you are reading
+  const byId = Object.fromEntries(classLinks.map(a => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver(entries => {
+    for (const en of entries) if (en.isIntersecting && byId[en.target.id]) {
+      classLinks.forEach(a => a.classList.remove('active'));
+      byId[en.target.id].classList.add('active');
+    }
+  }, { rootMargin: '0px 0px -75% 0px' });
+  document.querySelectorAll('section[id], #start').forEach(s => io.observe(s));
+})();
+</script>
+</body>
+</html>
